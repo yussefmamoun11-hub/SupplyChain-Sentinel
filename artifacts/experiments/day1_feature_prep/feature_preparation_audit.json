@@ -1,0 +1,30 @@
+{
+  "input_file": "data\\processed\\npm_dataset_with_splits.csv",
+  "output_file": "data\\processed\\npm_modeling_dataset.csv",
+  "rows": 2505,
+  "output_columns": 267,
+  "original_candidate_features": 261,
+  "train_constant_features_excluded": 0,
+  "retained_model_candidate_features": 261,
+  "exact_duplicate_groups_in_training": 16,
+  "exact_duplicate_features_in_groups": 33,
+  "duplicate_features_removed": 0,
+  "missing_values_in_retained_features": 0,
+  "infinite_values_in_retained_features": 0,
+  "split_counts": {
+    "train": 1223,
+    "test": 763,
+    "val": 519
+  },
+  "label_counts": {
+    "1": 2092,
+    "0": 413
+  },
+  "unique_groups": 767,
+  "groups_crossing_splits": 0,
+  "raw_data_modified": false,
+  "source_processed_dataset_modified": false,
+  "feature_selection_scope": "Training partition only",
+  "duplicate_handling": "Exact duplicate groups documented but retained for explicit model-pipeline decision.",
+  "retained_feature_sha256": "d95f1d5fd7888718ca94c547fec5b6d1f32fb9ee2573d62be48626865b4f47f5"
+}

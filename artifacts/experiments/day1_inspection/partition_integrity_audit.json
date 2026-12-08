@@ -1,0 +1,52 @@
+{
+  "composite_key": [
+    "package",
+    "version",
+    "ecosystem"
+  ],
+  "dataset_rows": 3330,
+  "partition_rows": 3330,
+  "dataset_unique_composite_key": true,
+  "partition_unique_composite_key": true,
+  "merge_counts": {
+    "both": 3330,
+    "left_only": 0,
+    "right_only": 0
+  },
+  "all_rows_matched": true,
+  "group_ids_match": true,
+  "observed_splits": [
+    "test",
+    "train",
+    "val"
+  ],
+  "unique_groups_full_dataset": 1490,
+  "groups_crossing_splits_full_dataset": 0,
+  "npm_rows": 2505,
+  "npm_unique_groups": 767,
+  "npm_label_distribution": {
+    "1": 2092,
+    "0": 413
+  },
+  "npm_split_distribution": {
+    "train": 1223,
+    "test": 763,
+    "val": 519
+  },
+  "npm_split_label_distribution": {
+    "test": {
+      "0": 95,
+      "1": 668
+    },
+    "train": {
+      "0": 258,
+      "1": 965
+    },
+    "val": {
+      "0": 60,
+      "1": 459
+    }
+  },
+  "npm_groups_crossing_splits": 0,
+  "output_file": "data\\processed\\npm_dataset_with_splits.csv"
+}

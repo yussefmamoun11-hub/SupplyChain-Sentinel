@@ -1,0 +1,6 @@
+﻿column,dtype,non_null,missing,missing_pct,unique_values,examples
+package,str,3330,0,0.0,1814,"['tinkoff-statist-browser-typed-client-sme.rko.ta.ios.events', 'redis-type-xyz', '@weirdorg/config']"
+version,str,3330,0,0.0,1567,"['20.6.1', '1.10.6', '1.0.3']"
+ecosystem,str,3330,0,0.0,2,"['npm', 'npm', 'npm']"
+group_id,str,3330,0,0.0,1490,"[""('mnt', '2qhr3qcowb44')"", ""('mnt', 'qmtijao982')"", ""('mnt', 'chen1567851')""]"
+split,str,3330,0,0.0,3,"['train', 'train', 'train']"

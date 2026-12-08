@@ -1,0 +1,31 @@
+
+cff-version: 1.2.0
+message: "If you use this repository, please cite the associated published article."
+title: "Replication Package: Metadata Compressibility and Evaluation Bias in Malicious Package Detection for NPM and PyPI"
+type: software
+authors:
+  - family-names: Moufid
+    given-names: Hanan
+  - family-names: El Ghazouani
+    given-names: Mohamed
+  - family-names: El Kiram
+    given-names: Moulay Ahmed
+date-released: "2026-09-10"
+doi: "10.3390/jcp6050160"
+url: "https://github.com/hanan2001/malicious-package-detection"
+preferred-citation:
+  type: article
+  title: "Metadata Compressibility and Evaluation Bias in Malicious Package Detection for NPM and PyPI"
+  authors:
+    - family-names: Moufid
+      given-names: Hanan
+    - family-names: El Ghazouani
+      given-names: Mohamed
+    - family-names: El Kiram
+      given-names: Moulay Ahmed
+  journal: "Journal of Cybersecurity and Privacy"
+  volume: 6
+  issue: 5
+  article-number: 160
+  year: 2026
+  doi: "10.3390/jcp6050160"

@@ -1,0 +1,9 @@
+﻿{
+    "repository":  "https://github.com/hanan2001/malicious-package-detection",
+    "archive_url":  "https://codeload.github.com/hanan2001/malicious-package-detection/zip/refs/heads/main",
+    "retrieval_date":  "2026-12-07",
+    "dataset_source_directory":  "DATA",
+    "dataset_file":  "dataset_versions_point_in_time.csv",
+    "partition_file":  "partition_assignment.csv",
+    "verification_status":  "Downloaded; local schema verification pending"
+}

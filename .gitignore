@@ -1,0 +1,42 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.pytest_cache/
+# Local runtime and generated state
+artifacts/experiments/day2/prediction_history.sqlite3
+artifacts/experiments/day2/prediction_history.sqlite3-wal
+artifacts/experiments/day2/prediction_history.sqlite3-shm
+.venv/
+# Python environments and caches
+.mypy_cache/
+.ruff_cache/
+# Local secrets and environment
+.env.*
+!.env.example
+# Local logs and temporary audit exports
+*.log
+project_audit.txt
+artifacts/FINAL_*_CHECK.txt
+artifacts/FINAL_CLOSURE_AUDIT.txt
+artifacts/api_server_stdout.log
+artifacts/api_server_stderr.log
+html-merge-input.zip
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local backups
+frontend/*.backup*
+artifacts/closure_backup_*/
+*.pre_*
+# Temporary audit output
+final-missing-check.txt
+# Empty placeholder
+backend/app/Untitled-1.txt
+# Runtime logs
+artifacts/*stdout.log
+artifacts/*stderr.log

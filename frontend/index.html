@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyChain Sentinel</title>
+<style>
+:root{--bg:#111111;--bg1:#1C1C1E;--bg2:#1C1C1E;--sf:#242326;--sf2:#2d2b30;--bd:#38343D;--bd2:#4a4452;--tx:#F5F5F5;--mu:#A1A1AA;--dim:#71717A;--cy:#A855F7;--bl:#A855F7;--vi:#D946EF;--ok:#22D3A6;--wn:#FF9F43;--dg:#F87171;--sw:248px}
+@media (prefers-color-scheme:light){:root{color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(1000px 500px at 80% -10%,rgba(168,85,247,.14),transparent 60%),var(--bg)}
+h1,h2,p{margin:0}a{color:var(--cy)}code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.mu{color:var(--mu)}.sm{font-size:12px}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.shell{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);min-height:100vh}
+.shell.col{--sw:68px}
+aside{position:sticky;top:0;height:100vh;background:var(--bg1);border-right:1px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;z-index:40}
+.brand{display:flex;gap:10px;align-items:center;padding:8px;font-weight:700}.brand i{color:var(--cy);font-style:normal}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:10px 10px 2px}
+.nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;color:var(--mu);text-decoration:none;border:1px solid transparent}
+.nav a:hover{background:var(--bg2);color:var(--tx)}
+.nav a.on{background:linear-gradient(90deg,rgba(168,85,247,.2),rgba(217,70,239,.08));color:var(--tx);border-color:var(--bd2)}
+.col .lbl,.col .grp,.col .disc{display:none}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 24px;min-height:56px;background:rgba(17,17,17,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.sp{flex:1}
+.crumbs{color:var(--mu);font-size:13px}.crumbs b{color:var(--tx);font-weight:500}
+.content{padding:24px;display:flex;flex-direction:column;gap:20px;max-width:1500px;width:100%}
+.ph{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.ph h1{font-size:24px}.ph p{color:var(--mu);max-width:70ch}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.gk{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.panel{background:linear-gradient(180deg,var(--sf),var(--bg2));border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h2{font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;min-height:92px}
+.kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .na{font-size:13px;color:var(--dim)}
+.badge{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:99px;border:1px solid var(--bd2)}
+.live{color:var(--ok)}.hist{color:var(--vi)}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--bd2);background:var(--bg2);color:var(--mu)}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)}.pill.wn{color:var(--wn)}.pill.dg{color:var(--dg)}
+button,.btn{font:inherit;font-size:13px;color:var(--tx);background:var(--sf2);border:1px solid var(--bd2);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--cy)}button:disabled{opacity:.5;cursor:not-allowed}
+.pri{background:linear-gradient(90deg,var(--bl),var(--vi));border-color:transparent}
+.notice{border:1px solid var(--bd2);border-radius:10px;padding:12px 16px;background:var(--bg2);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.notice p{color:var(--mu)}.notice.err{border-color:rgba(248,113,113,.5)}.notice.stale{border-color:rgba(255,159,67,.55)}.notice.una{border-style:dashed}
+.disc{display:flex;gap:8px;font-size:12px;color:var(--mu);border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.07);border-radius:10px;padding:10px}
+.sk{height:18px;border-radius:6px;background:linear-gradient(90deg,var(--sf2) 25%,var(--bd) 50%,var(--sf2) 75%);background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-size:12px}
+input,select{font:inherit;color:var(--tx);background:var(--bg1);border:1px solid var(--bd2);border-radius:6px;padding:6px 10px}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--sf2);border:1px solid var(--bd2);border-left:3px solid var(--cy);border-radius:10px;padding:10px 12px}.toast.error{border-left-color:var(--dg)}.toast.success{border-left-color:var(--ok)}
+.scroll{overflow-x:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.menu{display:none}
+@media (max-width:960px){.shell,.shell.col{grid-template-columns:minmax(0,1fr)}aside{position:fixed;left:0;width:min(248px,86vw);transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}.menu{display:inline-block}.col .lbl,.col .grp,.col .disc{display:revert}.content{padding:16px}.top{padding:8px 16px}}
+@media (max-width:640px){.hsm{display:none}.ph h1{font-size:20px}}
+
+.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--sf),var(--bg1))}
+.kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--cy),var(--vi))}
+.kpi .v{font-size:28px;letter-spacing:-.02em}
+.panel{box-shadow:0 8px 28px rgba(0,0,0,.35),0 0 0 1px rgba(168,85,247,.04)}
+.pill.ok{box-shadow:0 0 10px rgba(34,211,166,.18)}.pill.dg{box-shadow:0 0 10px rgba(248,113,113,.2)}.pill.wn{box-shadow:0 0 10px rgba(255,159,67,.2)}
+.notice.err{background:linear-gradient(90deg,rgba(248,113,113,.1),var(--bg1));border-left:3px solid var(--dg)}
+.notice.stale{background:linear-gradient(90deg,rgba(255,159,67,.1),var(--bg1));border-left:3px solid var(--wn)}
+.notice.una{border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.05)}
+.wide{grid-column:1/-1;min-width:0}
+.donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut svg{width:170px;height:170px;flex:none}
+.seg{animation:seg .9s cubic-bezier(.2,.7,.2,1) both;stroke-linecap:butt}
+@keyframes seg{from{stroke-dasharray:0 999}to{stroke-dasharray:var(--d)}}
+.dn{fill:var(--tx);font-size:19px;font-weight:700}.dl{fill:var(--mu);font-size:9px}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1;min-width:160px}
+.legend li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:13px}.legend .sw{width:10px;height:10px;border-radius:3px}
+.brow{display:grid;grid-template-columns:minmax(80px,200px) 1fr auto;gap:10px;align-items:center;margin:6px 0}
+.bl2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{background:var(--bg);border-radius:99px;height:12px;overflow:hidden}
+.bf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--vi));transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.heat{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch;max-width:520px}
+.hl{font-size:11px;color:var(--mu);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px}
+.hm{border-radius:10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.06);animation:fade .6s ease both}
+.hm b{font-size:26px;font-variant-numeric:tabular-nums}.hm span{font-size:12px;color:var(--mu)}
+@keyframes fade{from{opacity:0;transform:scale(.96)}}
+.area{width:100%;height:120px;display:block;animation:fade .7s ease both}
+@media (prefers-reduced-motion:reduce){.seg,.bf,.hm,.area{animation:none}}
+@media (max-width:640px){.donut svg{width:140px;height:140px}.heat{grid-template-columns:auto 1fr 1fr}.hm{min-height:76px}.hm b{font-size:20px}}
+
+/* ---- v3: layout, identity, compact states ---- */
+.g12{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;align-items:stretch}
+.g12>div{min-width:0}.g12>div>.panel{height:100%}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}
+@media (max-width:1200px){.c4{grid-column:span 6}.c5,.c7,.c8{grid-column:span 12}.g12>.c4:last-child{grid-column:span 12}}
+@media (max-width:760px){.c4,.c5,.c7,.c8{grid-column:span 12}}
+.content{gap:16px}.panel{padding:18px}
+.panel h2{font-size:15px;letter-spacing:.01em}
+.panel h2:before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(#A855F7,#D946EF)}
+.gk{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{min-height:104px;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px}
+.kpi>.mu{text-transform:uppercase;letter-spacing:.05em;font-size:11px;line-height:1.35}
+.kpi .v{font-size:30px;line-height:1.1;font-weight:700}
+.kh .v{background:linear-gradient(90deg,#A855F7,#D946EF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kh:before{height:3px}
+.nav a.on{background:linear-gradient(90deg,rgba(168,85,247,.4),rgba(217,70,239,.14));border-color:rgba(168,85,247,.6);color:#fff;box-shadow:inset 3px 0 0 #D946EF}
+.nav a.on span:first-child{color:#D946EF}
+.brand i{background:linear-gradient(135deg,#A855F7,#D946EF);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}
+#refresh,#ovRefresh,#saveBase{background:linear-gradient(90deg,#A855F7,#D946EF);border-color:transparent;color:#fff;font-weight:600}
+#refresh:hover:not(:disabled),#ovRefresh:hover,#saveBase:hover{box-shadow:0 0 14px rgba(168,85,247,.45)}
+input[type=checkbox]{accent-color:#A855F7}
+.chip{border-radius:99px;padding:3px 12px}.chip.on,button[aria-pressed=true]{background:linear-gradient(90deg,#A855F7,#D946EF);border-color:transparent;color:#fff}
+/* compact notices: message, endpoint and Retry on one line */
+.notice{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 12px;font-size:12px;border-radius:8px}
+.notice p{margin:0;font-size:12px}.notice .mono{opacity:.7}
+.notice .btn,.notice button{margin-left:auto;padding:3px 10px;font-size:12px}
+/* donut / heatmap */
+.donut{gap:24px;justify-content:center}.donut svg{width:190px;height:190px}
+.seg{transition:stroke-width .2s}.seg:hover{stroke-width:20}
+.dn{font-size:20px}
+.legend li{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.03)}
+.heat{max-width:none;gap:8px}.hm{min-height:120px;border-radius:12px}.hm b{font-size:30px}
+/* area chart */
+.area{height:auto;max-height:300px}.ax{fill:#A855F7;fill:#A1A1AA;font-size:10px}
+.dot{fill:#F5F5F5;stroke:#A855F7;stroke-width:2}.dot:hover{r:5}
+.aline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s ease forwards}.afill{animation:fade .9s ease both}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* ranked feature bars */
+.rank{display:flex;flex-direction:column;gap:7px}
+.rrow{display:grid;grid-template-columns:22px minmax(110px,260px) 1fr 72px;gap:10px;align-items:center}
+.rk{font-size:11px;color:var(--dim);text-align:right}.rn{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv{font-size:12px;color:var(--mu);text-align:right}
+.rt{height:16px;border-radius:99px;background-color:#111;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#38343D calc(25% - 1px) 25%);overflow:hidden}
+.rt .bf{height:100%;border-radius:99px}
+.raxl{display:flex;justify-content:space-between;font-size:10px;color:var(--dim)}.rax{margin-top:2px}
+.bt{height:14px}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--mu)}.lg i{display:inline-block;width:18px;height:8px;border-radius:99px;margin-right:6px}
+@media (max-width:640px){.rrow{grid-template-columns:18px minmax(70px,120px) 1fr 62px}.donut svg{width:150px;height:150px}.kpi .v{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.aline{animation:none;stroke-dashoffset:0}}
+/* ---- v4: tabs, charts, tables, forms ---- */
+.demobar{background:linear-gradient(90deg,rgba(255,159,67,.18),rgba(217,70,239,.12));border-bottom:1px solid rgba(255,159,67,.45);color:#FFD7A8;font-size:12px;padding:6px 24px}
+.badge.demo{color:var(--wn);border-color:rgba(255,159,67,.55)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mu);padding:8px 14px}
+.tab.on{color:#fff;border-bottom-color:#D946EF;background:linear-gradient(180deg,transparent,rgba(168,85,247,.16))}
+.chip{background:var(--sf2)}.chip.on{background:linear-gradient(90deg,#A855F7,#D946EF);color:#fff;border-color:transparent}
+.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media (max-width:1200px){.c6{grid-column:span 12}}@media (max-width:760px){.c6,.c12{grid-column:span 12}}
+.ch{width:100%;height:auto;display:block;overflow:visible}
+.gl{stroke:#38343D;stroke-dasharray:3 4}.ax{fill:#A1A1AA;font-size:10px}.axl{fill:#A1A1AA;font-size:11px}
+.pt{transition:r .15s}.pt:hover{r:6}.bar{transition:opacity .15s}.bar:hover{opacity:.8}
+.lg{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.lgb{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px}.lgb i{width:10px;height:10px;border-radius:3px;margin:0}
+.lgb[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+button.th{background:none;border:0;padding:0;color:inherit;font-weight:600;cursor:pointer}
+tr.clk{cursor:pointer}tr.clk:hover td{background:rgba(168,85,247,.1)}
+th.num,td.num{text-align:right}
+select{max-width:100%}input[type=range]{padding:0;accent-color:#A855F7;vertical-align:middle}
+.drop{border:2px dashed var(--bd2);border-radius:14px;padding:28px;text-align:center;background:rgba(168,85,247,.05)}.drop.over{border-color:#D946EF;background:rgba(217,70,239,.12)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 12px;max-height:420px;overflow:auto;padding-right:4px}
+.fi{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--mu)}.fi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi input{width:100%}.fi input.ok{border-color:rgba(34,211,166,.6)}.fi input.err{border-color:var(--dg);background:rgba(248,113,113,.08)}
+.vl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.vl li:before{content:"\002713 ";color:var(--ok)}.vl li.bad:before{content:"\002715 ";color:var(--dg)}.vl li.bad{color:#fecaca}
+.res{display:grid;grid-template-columns:minmax(160px,220px) 1fr;gap:16px;align-items:center}.gauge{width:100%}
+.notes{margin:0;padding-left:18px;color:var(--mu);display:flex;flex-direction:column;gap:6px;font-size:13px}.notes b{color:var(--tx)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);background:var(--bg1);border-left:1px solid var(--bd2);box-shadow:-12px 0 32px rgba(0,0,0,.5);padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto;z-index:90}
+.drawer[hidden]{display:none}.dh{display:flex;justify-content:space-between;align-items:center}
+.kpi-hint{font-size:11px;color:var(--dim)}
+@media (max-width:640px){.res{grid-template-columns:1fr}.demobar{padding:6px 16px}}
+@media print{aside,.top,.demobar,.toasts,.noprint,.tabs,#drawer{display:none!important}.shell{display:block}body{background:#fff;color:#000}.panel,.kpi{background:#fff;border-color:#bbb;box-shadow:none;color:#000}.mu,.sm,th{color:#444}.ax,.axl{fill:#333}.content{max-width:none;padding:0}}
+.i{display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.i-overview{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%273%27 width=%277%27 height=%279%27 rx=%271%27/%3E%3Crect x=%2714%27 y=%273%27 width=%277%27 height=%275%27 rx=%271%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%277%27 height=%279%27 rx=%271%27/%3E%3Crect x=%273%27 y=%2716%27 width=%277%27 height=%275%27 rx=%271%27/%3E%3C/svg%3E")}
+.i-dataset{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cellipse cx=%2712%27 cy=%275%27 rx=%278%27 ry=%273%27/%3E%3Cpath d=%27M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5%27/%3E%3Cpath d=%27M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3%27/%3E%3C/svg%3E")}
+.i-eda{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 3v18h18%27/%3E%3Cpath d=%27M7 15l4-5 3 3 5-7%27/%3E%3C/svg%3E")}
+.i-performance{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 18a9 9 0 1 1 16 0%27/%3E%3Cpath d=%27M12 14l4-5%27/%3E%3Ccircle cx=%2712%27 cy=%2715%27 r=%271%27/%3E%3C/svg%3E")}
+.i-explain{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 18h6M10 21h4%27/%3E%3Cpath d=%27M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z%27/%3E%3C/svg%3E")}
+.i-predict{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27/%3E%3Cpath d=%27M14.2 14.2L16 16%27/%3E%3C/svg%3E")}
+.i-batch{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z%27/%3E%3Cpath d=%27M15 2v5h5%27/%3E%3Cpath d=%27M4 6v14a2 2 0 0 0 2 2h10%27/%3E%3C/svg%3E")}
+.i-history{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279%27/%3E%3Cpath d=%27M12 7v5l3 2%27/%3E%3C/svg%3E")}
+.i-reports{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z%27/%3E%3Cpath d=%27M14 2v6h6M8 13h8M8 17h6%27/%3E%3C/svg%3E")}
+.i-system{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 7h-9M14 17H5%27/%3E%3Ccircle cx=%2717%27 cy=%2717%27 r=%273%27/%3E%3Ccircle cx=%277%27 cy=%277%27 r=%273%27/%3E%3C/svg%3E")}
+.i-brand{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z%27/%3E%3Cpath d=%27M9 12l2 2 4-4%27/%3E%3C/svg%3E")}
+.i-menu{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 6h16M4 12h16M4 18h16%27/%3E%3C/svg%3E")}
+.i-refresh{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 12a9 9 0 1 1-3-6.7L21 8%27/%3E%3Cpath d=%27M21 3v5h-5%27/%3E%3C/svg%3E")}
+.i-warn{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3l10 18H2z%27/%3E%3Cpath d=%27M12 10v5M12 18v.01%27/%3E%3C/svg%3E")}
+.i-download{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3v12M7 11l5 5 5-5M4 21h16%27/%3E%3C/svg%3E")}
+.i-print{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9V3h12v6%27/%3E%3Crect x=%274%27 y=%279%27 width=%2716%27 height=%278%27 rx=%272%27/%3E%3Cpath d=%27M7 14h10v7H7z%27/%3E%3C/svg%3E")}
+.i-collapse{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M8 7l-5 5 5 5M16 7l5 5-5 5%27/%3E%3C/svg%3E")}
+.i-close{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E")}
+.i-chev-l{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 6l-6 6 6 6%27/%3E%3C/svg%3E")}
+.i-chev-r{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 6l6 6-6 6%27/%3E%3C/svg%3E")}
+.i-up{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 15l6-6 6 6%27/%3E%3C/svg%3E")}
+.i-down{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")}
+/* ---- v5: icons, layout fixes ---- */
+.i-brand{width:22px;height:22px;background:linear-gradient(135deg,#A855F7,#D946EF)}
+.nav a .i{width:18px;height:18px}.disc .i{color:var(--wn);margin-top:2px}.menu .i{width:20px;height:20px}
+.fgrid{max-height:none;overflow:visible;padding-right:0}
+pre,pre.scroll{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+.gk{display:flex;flex-wrap:wrap;gap:12px}.gk>.kpi{flex:1 1 138px;min-width:0}
+.kpi>.mu{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:2.7em}
+.kpi .v{font-size:clamp(20px,2.1vw,28px);overflow-wrap:anywhere}.kpi .na{overflow-wrap:anywhere}
+.content{margin:0 auto}.panel h2{min-width:0}
+.heat{grid-template-columns:minmax(60px,96px) 1fr 1fr}.hl{font-size:10px}
+.donut svg{width:min(190px,100%)}
+.pill{white-space:normal;line-height:1.3}
+@media (max-height:780px){aside .disc{display:none}}
+.i-features{--m:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01%27/%3E%3C/svg%3E")}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.figs img{width:100%;height:auto;border-radius:8px;background:#fff;display:block}.figs figure{margin:0}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside id="side" aria-label="Primary"></aside>
+  <div class="main">
+    <header class="top">
+      <button class="menu" id="menu" aria-label="Open navigation"><span class="i i-menu" aria-hidden="true"></span></button>
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <span class="sp"></span>
+      <span id="status" class="row"></span>
+      <label class="sm mu"><input type="checkbox" id="auto" checked> Auto-refresh</label>
+      <button id="refresh" aria-label="Refresh all data"><span class="i i-refresh" aria-hidden="true"></span> Refresh</button>
+    </header>
+    <div class="demobar" id="demoBar" role="status"></div>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-label="Record details"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ===== Config ===== */
+const WARN = "Presumed Benign does not mean guaranteed safe. Predictions are model estimates, not proof.";
+const SCOPE = "A metadata-based research classifier for NPM packages. It is not a live NPM scanner, package installer, malware execution environment, or guarantee of software safety.";
+const NP = "Not provided by backend";
+const EXPECTED = 261;
+const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const cfg = { base: (load("scs.base") ?? "http://127.0.0.1:8000").replace(/\/$/, ""), timeout: 30000, healthMs: 20000, historyMs: 30000 };
+
+/* ===== Helpers ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const fmtTime = ms => ms ? new Date(ms).toLocaleTimeString() : "\u2014";
+/* Distinguishes actual 0, null, missing. */
+function show(v, f) {
+  if (v === undefined) return { k: "missing", t: NP };
+  if (v === null || (typeof v === "number" && !Number.isFinite(v))) return { k: "null", t: "\u2014" };
+  return { k: "value", t: f ? f(v) : String(v) };
+}
+function toast(title, msg, tone = "info") {
+  const el = document.createElement("div");
+  el.className = "toast " + tone; el.setAttribute("role", tone === "error" ? "alert" : "status");
+  el.innerHTML = `<strong>${esc(title)}</strong>${msg ? `<p class="mu sm">${esc(msg)}</p>` : ""}`;
+  $("toasts").appendChild(el); setTimeout(() => el.remove(), tone === "error" ? 8000 : 5000);
+}
+
+/* ===== API client ===== */
+class ApiError extends Error {
+  constructor(kind, message, endpoint, status) { super(message); this.kind = kind; this.endpoint = endpoint; this.status = status; }
+}
+const PATHS = {
+  liveness: "/health", health: "/api/v1/health", dataset: "/api/v1/dataset", metrics: "/api/v1/metrics",
+  visualizations: "/api/v1/visualizations", explain: "/api/v1/explain", predict: "/api/v1/predict",
+  batch: "/api/v1/predict/batch", history: "/api/v1/history", report: "/api/v1/reports/model.csv"
+};
+const PREDICT_FEATURES_KEY = "features", PREDICT_PACKAGE_KEY = "package_name", BATCH_FILE_FIELD = "file"; /* adjust to backend */
+
+async function request(path, { method = "GET", body, form, signal, params, timeout = cfg.timeout, demoRows } = {}) {
+  if (cfg.demo) return demoRequest(path, { method, body, signal, params, demoRows });
+  const qs = params ? "?" + new URLSearchParams(params) : "";
+  const ctl = new AbortController(); let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, timeout);
+  if (signal) signal.aborted ? ctl.abort() : signal.addEventListener("abort", () => ctl.abort(), { once: true });
+  const headers = { Accept: "application/json" };
+  let payload = form;
+  if (body !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(cfg.base + path + qs, { method, headers, body: payload, signal: ctl.signal }); }
+  catch (e) {
+    if (timedOut) throw new ApiError("timeout", "The backend did not respond in time.", path);
+    if (signal?.aborted) throw new ApiError("aborted", "Request cancelled.", path);
+    throw new ApiError("network", "Cannot reach the backend. Check the server, the API base URL, and CORS.", path);
+  } finally { clearTimeout(timer); }
+  const text = await res.text(); let json, bad = false;
+  if (text) { try { json = JSON.parse(text); } catch (e) { bad = true; } }
+  if (!res.ok) {
+    if ([404, 405, 501].includes(res.status) && (method === "GET" || res.status !== 404)) throw new ApiError("not_provided", NP + ".", path, res.status);
+    let d = json?.detail; if (Array.isArray(d)) d = d.map(x => x.msg ?? JSON.stringify(x)).join("; ");
+    throw new ApiError("http", (typeof d === "string" ? d : d ? JSON.stringify(d) : "HTTP " + res.status), path, res.status);
+  }
+  if (bad || json === undefined) throw new ApiError("invalid_response", "The backend returned a response that is not valid JSON.", path, res.status);
+  return json;
+}
+
+async function requestAllPages(path, { signal, listKeys = ["items"] } = {}) {
+  let raw = await request(path, { signal });
+
+  const first = raw;
+  const firstKey = listKeys.find(k => Array.isArray(raw?.[k]));
+
+  if (!firstKey) {
+    throw new ApiError(
+      "invalid_response",
+      "Paginated endpoint returned no recognized list: " + keysOf(raw),
+      path
+    );
+  }
+
+  const firstPagination = raw.pagination;
+
+  if (firstPagination === undefined || firstPagination === null) {
+    return raw;
+  }
+
+  if (
+    !isObj(firstPagination) ||
+    !Number.isInteger(Number(firstPagination.page)) ||
+    !Number.isInteger(Number(firstPagination.total_pages)) ||
+    Number(firstPagination.page) !== 1 ||
+    Number(firstPagination.total_pages) < 1
+  ) {
+    throw new ApiError(
+      "invalid_response",
+      "Invalid first-page pagination metadata.",
+      path
+    );
+  }
+
+  const totalPages = Number(firstPagination.total_pages);
+  const expectedTotal = Number(firstPagination.total);
+  const items = [];
+
+  for (let page = 1; page <= totalPages; page++) {
+    if (signal?.aborted) {
+      throw new ApiError("aborted", "Request cancelled.", path);
+    }
+
+    if (page > 1) {
+      raw = await request(path, {
+        signal,
+        params: { page }
+      });
+    }
+
+    const pagination = raw?.pagination;
+    const key = listKeys.find(k => Array.isArray(raw?.[k]));
+
+    if (
+      !isObj(pagination) ||
+      Number(pagination.page) !== page ||
+      Number(pagination.total_pages) !== totalPages ||
+      !key
+    ) {
+      throw new ApiError(
+        "invalid_response",
+        "Invalid or incomplete pagination response on page " + page + ".",
+        path
+      );
+    }
+
+    items.push(...raw[key]);
+  }
+
+  if (
+    Number.isFinite(expectedTotal) &&
+    items.length !== expectedTotal
+  ) {
+    throw new ApiError(
+      "invalid_response",
+      "Incomplete paginated response: received " +
+        items.length + " of " + expectedTotal + " items.",
+      path
+    );
+  }
+
+  return {
+    ...first,
+    [firstKey]: items,
+    items,
+    returned_count: items.length
+  };
+}
+
+/* Runtime response validators (lenient; extend during integration). */
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const need = (cond, msg, ep) => { if (!cond) throw new ApiError("invalid_response", "Unexpected response shape: " + msg, ep); };
+const validators = {
+  liveness: (d, ep) => need(isObj(d), "expected an object", ep),
+  health: (d, ep) => need(isObj(d), "expected an object", ep),
+  dataset: (d, ep) => need(isObj(d), "expected an object", ep),
+  metrics: (d, ep) => need(isObj(d), "expected an object", ep),
+  visualizations: (d, ep) => need(isObj(d), "expected an object", ep),
+  explain: (d, ep) => need(isObj(d), "expected an object", ep),
+  history: (d, ep) => need(Array.isArray(d) || (isObj(d) && ["items", "records", "history", "results", "data"].some(k => Array.isArray(d[k]))), "expected a list of records", ep)
+};
+
+/* ===== Data store: loading / ready / stale / unavailable / error ===== */
+const cache = {}; const ctls = {}; const subs = new Set();
+function entry(k) { return cache[k] ??= { status: "idle", data: undefined, error: undefined, updated: undefined }; }
+async function fetchKey(k, opts = {}) {
+  const e = entry(k); ctls[k]?.abort(); const c = ctls[k] = new AbortController();
+  if (e.data === undefined) e.status = "loading"; e.fetching = true; notify();
+  try {
+    const d = LOADERS[k] ? await LOADERS[k](c.signal) : await request(PATHS[k], { signal: c.signal, params: opts.params ?? (k === "history" ? { limit: 100 } : undefined) });
+    validators[k]?.(d, PATHS[k]);
+    Object.assign(e, { data: d, error: undefined, status: "ready", updated: Date.now() });
+  } catch (err) {
+    if (err.kind === "aborted") { e.fetching = false; return; }
+    const ae = err instanceof ApiError ? err : new ApiError("network", String(err), PATHS[k]);
+    e.error = ae;
+    e.status = e.data !== undefined ? "stale" : ae.kind === "not_provided" ? "unavailable" : "error";
+  }
+  e.fetching = false; notify();
+}
+function notify() { subs.forEach(f => f()); }
+const refreshAll = keys => keys.forEach(k => fetchKey(k, k === "history" ? { params: { limit: 100 } } : {}));
+
+/* Renders any entry through one state mapper; never substitutes fake data. */
+function stateView(k, renderReady, empty) {
+  const e = entry(k);
+  if (e.status === "idle" || e.status === "loading") return '<div role="status" aria-label="Loading"><div class="sk"></div><div class="sk" style="width:80%;margin-top:8px"></div><div class="sk" style="width:60%;margin-top:8px"></div></div>';
+  if (e.status === "unavailable") return `<div class="notice una" role="status"><strong>${NP}.</strong><p>This data requires a backend endpoint that is not available. No substitute data is shown.</p></div>`;
+  if (e.status === "error") return errBox(e.error, k);
+  const stale = e.status === "stale" ? `<div class="notice stale" role="status"><strong>Showing stale data</strong><p>Last successful update ${fmtTime(e.updated)}. Refresh failed: ${esc(e.error.message)}</p><button data-retry="${k}">Retry</button></div>` : "";
+  if (empty?.(e.data)) return stale + '<div class="notice"><p>The backend returned no records.</p></div>';
+  return stale + renderReady(e.data);
+}
+const errBox = (er, k) => `<div class="notice err" role="alert"><strong>${er.kind === "invalid_response" ? "Invalid response" : "Request failed"}</strong><p>${esc(er.message)}</p><p class="mu mono sm">${esc(er.endpoint)}${er.status ? " \u00B7 HTTP " + er.status : ""}</p><button data-retry="${k}">Retry</button></div>`;
+const badge = kind => cfg.demo ? '<span class="badge demo" title="Synthetic sample data, not real model results">Demo data</span>' : kind === "live" ? '<span class="badge live" title="Retrieved live from the backend">Live</span>' : '<span class="badge hist" title="Result of a completed experiment, not a live measurement">Historical result</span>';
+const panel = (title, kind, inner) => `<section class="panel" aria-label="${esc(title)}"><h2>${esc(title)} ${kind ? badge(kind) : ""}</h2>${inner}</section>`;
+function kpi(label, k, pick, fmt, kind) {
+  const e = entry(k); let body;
+  if (e.status === "loading" || e.status === "idle") body = '<div class="sk"></div>';
+  else if (e.status === "unavailable") body = `<span class="na">${NP}</span>`;
+  else if (e.status === "error") body = '<span class="na">Unavailable</span>';
+  else { const s = show(pick(e.data), fmt); body = `<span class="${s.k === "value" ? "v" : "na"}">${esc(s.t)}</span>`; }
+  return `<div class="kpi${kind === "hist" ? " kh" : ""}"><div class="mu sm">${esc(label)} ${kind ? badge(kind) : ""}</div>${body}</div>`;
+}
+
+/* ===== Feature schema (exact names/order come ONLY from model_metadata.json) ===== */
+const FEATURE_KEYS = ["feature_names", "features", "feature_columns", "feature_list", "feature_order"];
+function extractFeatureNames(meta) {
+  if (!isObj(meta)) return null;
+  for (const k of FEATURE_KEYS) {
+    const v = meta[k]; if (!Array.isArray(v)) continue;
+    if (v.every(x => typeof x === "string")) return v.slice();
+    if (v.every(x => isObj(x) && typeof x.name === "string")) return v.map(x => x.name);
+  }
+  return null;
+}
+function validateFeatureSchema(names) {
+  const p = [];
+  if (!names) return { ok: false, problems: ["No recognizable feature list in the supplied metadata."] };
+  if (names.length !== EXPECTED) p.push(`Expected ${EXPECTED} features, found ${names.length}.`);
+  if (new Set(names).size !== names.length) p.push("Feature list contains duplicate names.");
+  if (names.some(n => !n.trim())) p.push("Feature list contains an empty name.");
+  return { ok: !p.length, problems: p };
+}
+let FEATURES = Object.freeze([]); let schemaProblems = ["No model_metadata.json loaded."];
+function setSchema(meta) {
+  const names = extractFeatureNames(meta), v = validateFeatureSchema(names);
+  FEATURES = v.ok ? Object.freeze(names) : Object.freeze([]); schemaProblems = v.problems;
+  store("scs.meta", v.ok ? JSON.stringify(meta) : undefined); return v;
+}
+/* Strict single-vector validation: no zero-filling, no extras, no NaN/Infinity. */
+function validateVector(obj) {
+  const errs = [];
+  if (!FEATURES.length) return ["Feature schema not loaded."];
+  if (!isObj(obj)) return ["Input must be an object of feature values."];
+  const set = new Set(FEATURES);
+  const missing = FEATURES.filter(f => !(f in obj)), extra = Object.keys(obj).filter(k => !set.has(k));
+  if (missing.length) errs.push(`${missing.length} missing feature(s): ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "\u2026" : ""}`);
+  if (extra.length) errs.push(`${extra.length} unexpected feature(s): ${extra.slice(0, 5).join(", ")}${extra.length > 5 ? "\u2026" : ""}`);
+  const bad = FEATURES.filter(f => f in obj && !(typeof obj[f] === "number" && Number.isFinite(obj[f])));
+  if (bad.length) errs.push(`${bad.length} non-numeric, NaN or Infinity value(s): ${bad.slice(0, 5).join(", ")}${bad.length > 5 ? "\u2026" : ""}`);
+  return errs;
+}
+try { const m = load("scs.meta"); if (m) setSchema(JSON.parse(m)); } catch (e) {}
+
+/* ===== Routes ===== */
+const ROUTES = [
+  ["overview", "Overview", "Overview Dashboard", "Analyze", "Dataset, model and backend at a glance.", 2],
+  ["dataset", "Dataset Explorer", "Dataset Explorer", "Analyze", "Schema, features, quality and integrity.", 3],
+  ["eda", "Data Mining & EDA", "Data Mining & EDA", "Analyze", "Distributions, PCA and clustering.", 3],
+  ["features", "Features", "Features", "Analyze", "Feature catalog, groups and schema check.", 3],
+  ["performance", "Model Performance", "Model Performance", "Evaluate", "Validation versus independent test results.", 4],
+  ["explain", "Explainability", "Explainability", "Evaluate", "Global feature importance only.", 4],
+  ["predict", "Single Prediction", "Single Prediction", "Predict", "Classify one feature vector.", 5],
+  ["batch", "Batch Analysis", "Batch Analysis", "Predict", "Upload and classify a CSV.", 5],
+  ["history", "Prediction History", "Prediction History", "Predict", "Persisted backend predictions.", 6],
+  ["reports", "Reports", "Reports", "Operate", "Evaluation report and exports.", 6],
+  ["system", "System & About", "System & About", "Operate", "Health, metadata, API connection and schema.", 1]
+];
+const pageNeeds = { system: ["liveness", "health", "dataset", "metrics", "features", "eda"], overview: ["liveness", "health", "dataset", "metrics", "visualizations", "explain", "history"], dataset: ["dataset", "features", "quality"], eda: ["eda"], features: ["features"], performance: ["metrics", "curves", "visualizations", "cv"], explain: ["explain"], history: ["history"], reports: ["dataset", "metrics", "visualizations", "explain", "reportSummary"] };
+const pages = {}; /* later batches register: pages.overview = () => html */
+const route = () => ROUTES.find(r => r[0] === (location.hash.replace(/^#\/?/, "") || "overview")) ?? ROUTES[0];
+const header = (r, extra = "") => `<div class="ph"><div><h1>${esc(r[2])}</h1><p>${esc(r[4])}</p></div><div class="row">${extra}</div></div>`;
+
+/* System & About: working page that exercises every state */
+pages.system = () => {
+  const h = entry("health").data ?? {}, d = entry("dataset").data, m = entry("metrics").data;
+  const flag = (v, n) => `<span class="pill ${v === undefined ? "" : v ? "ok" : "dg"}">${n}: ${v === undefined ? "not reported" : v ? "available" : "unavailable"}</span>`;
+  const pickB = (o, ks) => { for (const k of ks) if (typeof o[k] === "boolean") return o[k]; };
+  return `<div class="grid g2">
+  ${panel("API connection", "live", `<label class="sm mu">API base URL (empty = same origin)</label>
+    <div class="row"><input id="base" value="${esc(cfg.base)}" size="32" aria-label="API base URL"><button id="saveBase">Save &amp; refresh</button></div>
+    <p class="sm mu">Opening this file from disk requires CORS to be enabled on the FastAPI backend.</p>`)}
+  ${panel("Backend health", "live", stateView("health", () => `<div class="row">${statusPills()}</div>
+    <div class="scroll"><table><tbody>${Object.entries(h).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="sm mu">Last updated ${fmtTime(entry("health").updated)}</p>`))}
+  ${panel("Dataset", "live", stateView("dataset", () => `<div class="grid gk">${kpi("Rows", "dataset", x => x.rows ?? x.row_count, v => Number(v).toLocaleString())}${kpi("Feature count", "dataset", x => x.feature_count, v => Number(v).toLocaleString())}</div>
+    <p class="sm mu">Ecosystem: ${esc(show(d?.ecosystem).t)}</p>${d?.caution ? `<p class="sm">${esc(d.caution)}</p>` : ""}`))}
+  ${panel("Model metadata", "hist", stateView("metrics", () => `<table><tbody><tr><th>Selected model</th><td>${esc(show(m?.selected_model).t)}</td></tr><tr><th>Selection rule</th><td>${esc(show(m?.selection_rule).t)}</td></tr><tr><th>Random state</th><td>${esc(show(m?.random_state).t)}</td></tr></tbody></table>
+    <p class="sm mu">Hyperparameters</p><pre class="mono sm scroll" style="margin:0">${esc(JSON.stringify(m?.hyperparameters ?? NP, null, 2))}</pre>${m?.warning ? `<p class="sm">${esc(m.warning)}</p>` : ""}`))}
+  ${panel("Feature schema", null, `<p>${FEATURES.length ? `<span class="pill ok">${FEATURES.length} features loaded, original names and order preserved</span>` : `<span class="pill dg">Schema not loaded</span>`}</p>
+    ${schemaProblems.length && !FEATURES.length ? `<ul class="sm mu">${schemaProblems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+    <p class="sm mu">Select your backend <code>model_metadata.json</code>. Names are never invented, renamed or reordered; prediction stays blocked until exactly ${EXPECTED} unique names load.</p>
+    <input type="file" id="metaFile" accept=".json,application/json" aria-label="model_metadata.json">`)}
+  ${panel("Responsible use", null, `<div class="disc"><span class="i i-warn" aria-hidden="true"></span><div><strong>${WARN}</strong><p>${SCOPE}</p></div></div>`)}</div>`;
+};
+
+/* ===== Batch 2: Overview Dashboard (all values from API responses; key names matched flexibly) ===== */
+const nk = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+function deepFind(o, keys) {
+  const want = keys.map(nk), q = [o];
+  while (q.length) {
+    const x = q.shift(); if (!x || typeof x !== "object") continue;
+    for (const [k, v] of Object.entries(x)) if (want.includes(nk(k)) && v !== undefined) return v;
+    for (const v of Object.values(x)) if (v && typeof v === "object") q.push(v);
+  }
+}
+const testObj = m => { const t = m && deepFind(m, ["independent_test", "independent_test_metrics", "test_metrics", "test"]); return isObj(t) ? t : undefined; };
+const mv = (o, ks) => { if (!o) return undefined; const v = deepFind(o, ks); return v === undefined ? undefined : Number.isFinite(v) ? v : null; };
+const pct = v => (Number(v) * 100).toFixed(2) + "%", dec = v => Number(v).toFixed(4), int = v => Number(v).toLocaleString();
+const clsName = k => ({ 0: "Presumed Benign", 1: "Malicious" }[k] ?? k);
+function labelCount(d, which) {
+  const lc = d?.label_counts; if (!isObj(lc)) return undefined;
+  const hit = Object.entries(lc).find(([k]) => which === "mal" ? /malic/i.test(k) || k === "1" : /benign/i.test(k) || k === "0");
+  return hit && Number.isFinite(hit[1]) ? hit[1] : undefined;
+}
+const bars = (items, fmt = int) => { const mx = Math.max(...items.map(i => i.v), 0) || 1; return items.map(i => `<div class="brow" title="${esc(i.l)}: ${esc(fmt(i.v))}"><span class="sm mu bl2">${esc(i.l)}</span><div class="bt"><div class="bf" style="width:${Math.max(0, i.v) / mx * 100}%;${i.c ? `background:${i.c}` : ""}"></div></div><span class="sm mono">${fmt(i.v)}</span></div>`).join(""); };
+const na = (msg = "") => `<div class="notice una" role="status"><strong>${NP}.</strong>${msg ? `<p>${esc(msg)}</p>` : ""}</div>`;
+const PAL = ["#A855F7", "#D946EF", "#FF9F43", "#22D3A6", "#F87171"];
+const segColor = (k, i) => /malic|^1$/i.test(k) ? "var(--dg)" : /benign|^0$/i.test(k) ? "var(--ok)" : /train/i.test(k) ? "#A855F7" : /val/i.test(k) ? "#D946EF" : /test/i.test(k) ? "#FF9F43" : PAL[i % PAL.length];
+const countBars = rec => {
+  const ents = isObj(rec) ? Object.entries(rec).filter(([, v]) => Number.isFinite(v) && v >= 0) : [];
+  if (!ents.length) return na();
+  const tot = ents.reduce((a, [, v]) => a + v, 0), R = 54, C = 2 * Math.PI * R; let off = 0;
+  const share = v => tot ? (v / tot * 100).toFixed(1) : "0.0";
+  const segs = ents.map(([k, v], i) => { const len = tot ? v / tot * C : 0; const c = `<circle class="seg" cx="70" cy="70" r="${R}" fill="none" stroke-width="16" style="stroke:${segColor(k, i)};--d:${len} ${C - len};stroke-dashoffset:${-off}" transform="rotate(-90 70 70)"><title>${esc(clsName(k))}: ${int(v)} (${share(v)}%)</title></circle>`; off += len; return c; }).join("");
+  return `<div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Distribution donut chart"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--bd)" stroke-width="16"/>${segs}<text x="70" y="68" text-anchor="middle" class="dn">${int(tot)}</text><text x="70" y="84" text-anchor="middle" class="dl">total</text></svg><ul class="legend">${ents.map(([k, v], i) => `<li><span class="sw" style="background:${segColor(k, i)}"></span>${esc(clsName(k))}<b class="mono">${int(v)}</b><span class="mu sm">${share(v)}%</span></li>`).join("")}</ul></div>`;
+};
+const cmHeat = m => {
+  const rt = [m[0][0] + m[0][1], m[1][0] + m[1][1]];
+  const cell = (v, r, c) => { const sh = rt[r] ? v / rt[r] : 0, col = r === c ? "34,211,166" : "248,113,113"; return `<div class="hm" style="background:rgba(${col},${(0.12 + 0.7 * sh).toFixed(2)})" title="${int(v)} samples (${(sh * 100).toFixed(1)}% of actual ${clsName(r)})"><b>${int(v)}</b><span>${(sh * 100).toFixed(1)}%</span></div>`; };
+  return `<div class="heat" role="img" aria-label="Confusion matrix heatmap"><span></span><span class="hl">Pred. Presumed Benign</span><span class="hl">Pred. Malicious</span><span class="hl">Actual Presumed Benign</span>${cell(m[0][0], 0, 0)}${cell(m[0][1], 0, 1)}<span class="hl">Actual Malicious</span>${cell(m[1][0], 1, 0)}${cell(m[1][1], 1, 1)}</div><p class="sm mu">Cell percentage = share of that actual class.</p>`;
+};
+function areaBlock(v) {
+  const W = 640, H = 230, L = 40, R = 12, T = 12, B = 26, n = v.length;
+  const X = i => L + i * (W - L - R) / (n - 1), Y = x => T + (1 - Math.min(1, Math.max(0, x))) * (H - T - B);
+  let d = `M${X(0)},${Y(v[0])}`; for (let i = 1; i < n; i++) { const mx = (X(i - 1) + X(i)) / 2; d += ` C${mx},${Y(v[i - 1])} ${mx},${Y(v[i])} ${X(i)},${Y(v[i])}`; }
+  const grid = [0, .25, .5, .75, 1].map(g => `<line x1="${L}" x2="${W - R}" y1="${Y(g)}" y2="${Y(g)}" stroke="#38343D" stroke-dasharray="3 4"/><text x="${L - 6}" y="${Y(g) + 3}" text-anchor="end" class="ax">${g * 100}%</text>`).join("");
+  const dots = n <= 60 ? v.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x)}" r="3" class="dot"><title>Record ${i + 1} of ${n}: P(malicious) ${(x * 100).toFixed(2)}%</title></circle>`).join("") : "";
+  return `<p class="sm mu">P(malicious) across the latest ${n} returned records, oldest to newest</p><svg class="area" viewBox="0 0 ${W} ${H}" role="img" aria-label="Probability trend"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D946EF" stop-opacity=".5"/><stop offset=".6" stop-color="#A855F7" stop-opacity=".18"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></linearGradient><linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>${grid}<path class="afill" d="${d} L${X(n - 1)},${H - B} L${X(0)},${H - B} Z" fill="url(#ag)"/><path class="aline" d="${d}" fill="none" stroke="url(#al)" stroke-width="2.5" stroke-linecap="round" pathLength="1"/>${dots}<text x="${L}" y="${H - 8}" class="ax">oldest</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="ax">newest</text></svg>`;
+}
+const LEG = `<div class="lg"><span><i style="background:linear-gradient(90deg,#22D3A6,#A855F7)"></i>Precision</span><span><i style="background:linear-gradient(90deg,#A855F7,#D946EF)"></i>Recall</span></div>`;
+const rankBars = items => { const mx = Math.max(...items.map(i => i.v), 0) || 1; return `<div class="rank">${items.map((i, k) => `<div class="rrow" title="${esc(i.l)}: ${i.v.toFixed(5)}"><span class="rk">${k + 1}</span><span class="rn mono">${esc(i.l)}</span><div class="rt"><div class="bf" style="width:${Math.max(0, i.v) / mx * 100}%;animation-delay:${k * 45}ms"></div></div><span class="rv mono">${i.v.toFixed(5)}</span></div>`).join("")}<div class="rrow rax"><span></span><span class="rn sm mu">importance \u2192</span><div class="raxl"><span>0</span><span>${(mx / 2).toFixed(4)}</span><span>${mx.toFixed(4)}</span></div><span></span></div></div>`; };
+function toMatrix(raw) {
+  if (Array.isArray(raw) && raw.length === 2 && raw.every(r => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))) return raw;
+  if (isObj(raw)) { const [tn, fp, fn, tp] = ["tn", "fp", "fn", "tp"].map(k => deepFind(raw, [k])); if ([tn, fp, fn, tp].every(Number.isFinite)) return [[tn, fp], [fn, tp]]; }
+}
+function featImp(raw) {
+  let out = null;
+  if (Array.isArray(raw)) out = raw.map(x => Array.isArray(x) ? [x[0], x[1]] : isObj(x) ? [x.feature ?? x.name ?? x.feature_name, x.importance ?? x.value ?? x.score] : null).filter(x => x && typeof x[0] === "string" && Number.isFinite(x[1]));
+  else if (isObj(raw)) out = Object.entries(raw).filter(([, v]) => Number.isFinite(v));
+  return out && out.length ? out.sort((a, b) => b[1] - a[1]) : null;
+}
+const histList = d => (Array.isArray(d) ? d : d[["items", "records", "history", "results", "data"].find(k => Array.isArray(d[k]))] ?? []).map(normRec);
+const pb = (o, ks) => { for (const k of ks) if (typeof o[k] === "boolean") return o[k]; };
+const tf = (v, n) => `<span class="pill ${v === undefined ? "" : v ? "ok" : "dg"}">${n}: ${v === undefined ? "not reported" : v ? "available" : "unavailable"}</span>`;
+
+pages.overview = () => {
+  const E = k => entry(k), upd = Math.max(0, ...["health", "dataset", "metrics", "visualizations", "explain", "history"].map(k => E(k).updated || 0));
+  const kT = (label, ks, f) => kpi(label, "metrics", d => mv(testObj(d), ks), f, "hist");
+  const kpis = [
+    kpi("Total samples", "dataset", d => d.rows ?? d.row_count, int, "live"),
+    kpi("Malicious samples", "dataset", d => labelCount(d, "mal"), int, "live"),
+    kpi("Presumed Benign samples", "dataset", d => labelCount(d, "ben"), int, "live"),
+    kpi("Feature count", "dataset", d => d.feature_count, int, "live"),
+    kT("Independent test Accuracy", ["accuracy"], pct), kT("Independent test ROC-AUC", ["roc_auc", "auc"], dec), kT("Independent test PR-AUC", ["pr_auc", "average_precision"], dec)
+  ].join("");
+
+  const cmPanel = panel("Independent test confusion matrix", "hist", stateView("visualizations", v => {
+    const raw = deepFind(v, ["test_confusion_matrix", "confusion_matrix"]), m = toMatrix(raw);
+    if (!m) return na("The visualizations response has no usable test confusion matrix.");
+    return cmHeat(m) + `<p class="sm" style="color:var(--wn)">Malicious samples predicted Presumed Benign (false negatives): <b>${int(m[1][0])}</b> \u00B7 false positives: ${int(m[0][1])} (both read from the matrix; rows = actual, columns = predicted).</p>`;
+  }));
+
+  const prPanel = panel("Precision / Recall comparison", "hist", stateView("metrics", m => {
+    const rep = testObj(m) && deepFind(testObj(m), ["classification_report"]);
+    const rows = isObj(rep) ? Object.entries(rep).filter(([, v]) => isObj(v) && Number.isFinite(v.precision) && Number.isFinite(v.recall)) : [];
+    if (!rows.length) return na("No test classification report in the metrics response.");
+    return LEG + rows.map(([k, v]) => `<div><strong class="sm">${esc(clsName(k))}</strong>${bars([{ l: "Precision", v: v.precision, c: "linear-gradient(90deg,#22D3A6,#A855F7)" }, { l: "Recall", v: v.recall, c: "linear-gradient(90deg,#A855F7,#D946EF)" }], dec)}</div>`).join("");
+  }));
+
+  const fiPanel = panel("Global feature importance (top 10)", "hist", stateView("explain", x => {
+    const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances", "global_feature_importance"]));
+    if (!fi) return na("No feature importance list in the explain response.");
+    return rankBars(fi.slice(0, 10).map(([l, v]) => ({ l, v }))) + '<p class="sm mu">Global, model-level importance only. Not a local explanation, SHAP, LIME or causal evidence.</p>';
+  }));
+
+  const histPanel = panel("Recent prediction history", "live", stateView("history", d => {
+    const all = histList(d), t = r => Date.parse(r.timestamp) || 0, rows = all.slice().sort((a, b) => t(b) - t(a)).slice(0, 8);
+    const pts = all.slice().sort((a, b) => t(a) - t(b)).map(r => r.probability).filter(Number.isFinite).slice(-50);
+    return (pts.length > 1 ? areaBlock(pts) : "") + `<div class="scroll"><table><thead><tr><th>Time</th><th>Package</th><th>Label</th><th>P(malicious)</th><th>Model</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.timestamp ? new Date(r.timestamp).toLocaleString() : "\u2014")}</td><td>${esc(r.package_name ?? "\u2014")}</td><td>${esc(r.label)}</td><td class="mono">${Number.isFinite(r.probability) ? pct(r.probability) : "\u2014"}</td><td>${esc(r.model ?? "\u2014")}</td></tr>`).join("")}</tbody></table></div>
+      <p class="sm mu">Showing ${rows.length} of ${all.length} returned records (the API returns a limited window, not the lifetime total).</p>`;
+  }, d => histList(d).length === 0));
+
+  const modelPanel = panel("Model information", "hist", stateView("metrics", m => `<table><tbody>
+      <tr><th>Selected model</th><td>${esc(show(m.selected_model).t)}</td></tr><tr><th>Selection rule</th><td style="white-space:normal">${esc(show(m.selection_rule).t)}</td></tr><tr><th>Random state</th><td>${esc(show(m.random_state).t)}</td></tr></tbody></table>
+      <details><summary class="sm">Hyperparameters</summary><pre class="mono sm scroll" style="margin:6px 0 0">${esc(m.hyperparameters === undefined ? NP : JSON.stringify(m.hyperparameters, null, 2))}</pre></details>`));
+
+  const healthPanel = panel("Backend health", "live", `<div class="row">${statusPills()}</div>` + stateView("health", h => `<p class="sm mu">Statuses show what was actually verified. Health updated ${fmtTime(E("health").updated)}.</p>`));
+
+  const dsInfo = panel("Dataset information", "live", stateView("dataset", d => `<table><tbody>
+      <tr><th>Name</th><td>${esc(show(d.dataset_name ?? d.name).t)}</td></tr><tr><th>Ecosystem</th><td>${esc(show(d.ecosystem).t)}</td></tr>
+      <tr><th>Label meanings</th><td style="white-space:normal">${esc(d.label_meanings === undefined ? NP : JSON.stringify(d.label_meanings))}</td></tr></tbody></table>${d.caution ? `<p class="sm">${esc(d.caution)}</p>` : ""}`));
+
+  return `<p class="sm mu">Last updated ${fmtTime(upd)} \u00B7 <button id="ovRefresh" class="sm"><span class="i i-refresh" aria-hidden="true"></span> Refresh dashboard</button></p>
+  <div class="grid gk">${kpis}</div>
+  <div class="grid g12">
+    <div class="c4">${panel("Dataset class distribution", "live", stateView("dataset", d => countBars(d.label_counts)))}</div>
+    <div class="c4">${panel("Train / Validation / Test distribution", "live", stateView("dataset", d => countBars(d.split_counts)))}</div>
+    <div class="c4">${cmPanel}</div>
+    <div class="c7">${fiPanel}</div><div class="c5">${prPanel}</div>
+    <div class="c8">${histPanel}</div><div class="c4">${modelPanel}</div>
+    <div class="c4">${healthPanel}</div><div class="c4">${dsInfo}</div>
+    <div class="c4">${panel("Responsible use", null, `<div class="disc"><span class="i i-warn" aria-hidden="true"></span><div><strong>${WARN}</strong><p>${SCOPE}</p></div></div>`)}</div>
+  </div>`;
+};
+
+/* ================= DEMO DATA LAYER (synthetic, replaceable) =================
+ Everything in `DEMO` is generated in this browser from a seeded RNG. It is NOT real model output.
+ System \u2192 Data source switches to the live API (cfg.demo=false), which uses PATHS + validators above.
+ Extension endpoints assumed beyond the existing backend: /api/v1/eda, /api/v1/curves, /api/v1/dataset/features */
+Object.assign(PATHS, { eda: "/api/v1/eda/* (aggregated from the detailed endpoints)", curves: "/api/v1/metrics/curves", features: "/api/v1/features", quality: "/api/v1/dataset/quality", cv: "/api/v1/models/cross-validation", reportSummary: "/api/v1/reports/summary" });
+["eda", "curves", "features", "quality", "cv", "reportSummary"].forEach(k => validators[k] = (d, ep) => need(isObj(d), "expected an object", ep));
+cfg.demo = (load("scs.demo") ?? "0") === "1"; cfg.fail = false;
+const rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+const GROUPS = ["Package Metadata", "Version and Release", "Package Identity", "Dependencies", "Scripts and Installation", "Maintainers", "Repository and Links", "Configuration", "Other Metadata"];
+const GPFX = ["pkgmeta", "version", "identity", "dep", "script", "maintainer", "repo", "config", "misc"];
+const GRE = [/meta|descr|keyword/i, /version|release|date/i, /name|ident/i, /dep/i, /script|install/i, /maint|author/i, /repo|url|link|git/i, /config|licen|engine/i];
+const groupOf = n => { const i = GRE.findIndex(r => r.test(n)); return i < 0 ? "Other Metadata" : GROUPS[i]; };
+const DEMO_FEATURES = Array.from({ length: EXPECTED }, (_, i) => `${GPFX[i % 9]}_demo_${String(i + 1).padStart(3, "0")}`);
+const qt = (a, p) => { const i = (a.length - 1) * p, l = Math.floor(i); return a[l] + (a[Math.min(l + 1, a.length - 1)] - a[l]) * (i - l); };
+const DEMO = (() => {
+  const r = rng(7), g = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2832 * r());
+  const NF = 12, N = 320, fn = DEMO_FEATURES.filter((_, i) => i % 22 === 0).slice(0, NF), CN = ["Presumed Benign", "Malicious"];
+  const P = []; for (let i = 0; i < N; i++) { const c = r() < .65 ? 1 : 0, z = g(); P.push({ c, x: fn.map((_, j) => Math.exp(.45 * (.5 * z * (j % 2 ? 1 : -.5) + .85 * g()) + (c ? .3 + .15 * (j % 4) : 0)) * (j + 1)) }); }
+  const col = j => P.map(p => p.x[j]), srt = a => a.slice().sort((a, b) => a - b), mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); };
+  const stats = fn.map((n, j) => { const a = col(j), s = srt(a); return { feature: n, mean: mean(a), std: sd(a), min: s[0], median: qt(s, .5), max: s[s.length - 1] }; });
+  const hist = {}, box = {}, cm = {};
+  fn.forEach((n, j) => {
+    const s = srt(col(j)), lo = s[0], hi = qt(s, .98), w = (hi - lo) / 12 || 1, edges = Array.from({ length: 13 }, (_, i) => lo + i * w), counts = {}; box[n] = {}; cm[n] = {};
+    CN.forEach((cn, c) => { const v = P.filter(p => p.c === c).map(p => p.x[j]); counts[cn] = edges.slice(0, 12).map((e, i) => v.filter(x => x >= e && (i === 11 ? x <= hi : x < e + w)).length); cm[n][cn] = mean(v);
+      const q = srt(v), q1 = qt(q, .25), q3 = qt(q, .75), i = q3 - q1, lw = q.find(x => x >= q1 - 1.5 * i), hw = [...q].reverse().find(x => x <= q3 + 1.5 * i);
+      box[n][cn] = { min: lw, q1, med: qt(q, .5), q3, max: hw, outliers: q.filter(x => x < lw || x > hw).slice(0, 15), n: v.length }; });
+    hist[n] = { edges, counts, clipped_above: "p98" };
+  });
+  const cor = (a, b) => { const ma = mean(a), mb = mean(b); let n = 0, da = 0, db = 0; a.forEach((x, i) => { n += (x - ma) * (b[i] - mb); da += (x - ma) ** 2; db += (b[i] - mb) ** 2; }); return n / Math.sqrt(da * db || 1); };
+  const cols = fn.map((_, j) => col(j)), matrix = cols.map(a => cols.map(b => cor(a, b))), y = P.map(p => p.c);
+  const assoc = fn.map((n, j) => ({ feature: n, importance: Math.abs(cor(cols[j], y)) })).sort((a, b) => b.importance - a.importance);
+  const Z = P.map(p => p.x.map((v, j) => (v - stats[j].mean) / stats[j].std)), cv = fn.map((_, a) => fn.map((_, b) => Z.reduce((s, z) => s + z[a] * z[b], 0) / N));
+  const eig = [], M = cv.map(r => r.slice());
+  for (let k = 0; k < NF; k++) { let v = fn.map((_, i) => i === k ? 1 : .1), l = 0; for (let it = 0; it < 60; it++) { const w = M.map(r => r.reduce((s, x, i) => s + x * v[i], 0)); l = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; v = w.map(x => x / l); } eig.push({ l, v }); M.forEach((r, a) => r.forEach((_, b) => r[b] -= l * v[a] * v[b])); }
+  const tot = eig.reduce((s, e) => s + e.l, 0), dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0), pcs = Z.map(z => [dot(z, eig[0].v), dot(z, eig[1].v)]);
+  const d2 = (a, b) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));
+  const km = k => { let C = Array.from({ length: k }, (_, i) => Z[Math.floor((i + .5) * N / k)].slice()), as = []; for (let it = 0; it < 12; it++) { as = Z.map(z => { let b = 0, bd = 1e9; C.forEach((c, i) => { const d = d2(z, c); if (d < bd) { bd = d; b = i; } }); return b; }); C = C.map((c, i) => { const m = Z.filter((_, j) => as[j] === i); return m.length ? c.map((_, d) => mean(m.map(z => z[d]))) : c; }); } return as; };
+  const sil = as => { const S = []; for (let i = 0; i < N; i += 2) { const A = {}; for (let j = 0; j < N; j += 2) { if (j !== i) (A[as[j]] ??= []).push(d2(Z[i], Z[j])); } const own = A[as[i]]; if (!own) continue; const b = Math.min(...Object.entries(A).filter(([c]) => +c !== as[i]).map(([, v]) => mean(v))); if (!isFinite(b)) continue; const a = mean(own); S.push((b - a) / Math.max(a, b)); } return mean(S); };
+  const ks = [2, 3, 4, 5, 6].map(k => { const as = km(k); return { k, as, silhouette: sil(as) }; }), best = ks.reduce((a, b) => b.silhouette > a.silhouette ? b : a);
+  const eda = { stats, hist, box, class_means: cm, association: assoc, correlation: { labels: fn, matrix }, scatter: { features: fn, points: P.map((p, i) => ({ c: p.c, k: best.as[i], v: p.x })) },
+    pca: { explained: eig.map(e => e.l / tot), points: P.map((p, i) => ({ x: pcs[i][0], y: pcs[i][1], c: p.c, k: best.as[i] })) },
+    kmeans: { k_scores: ks.map(({ k, silhouette }) => ({ k, silhouette })), selected_k: best.k, cluster_class: Array.from({ length: best.k }, (_, k) => [0, 1].map(c => P.filter((p, i) => best.as[i] === k && p.c === c).length)) } };
+  const ev = (sep, spread, seed, n = 400) => { const q = rng(seed), gg = () => Math.sqrt(-2 * Math.log(q() + 1e-9)) * Math.cos(6.2832 * q()), S = []; for (let i = 0; i < n; i++) { const y = q() < .7 ? 1 : 0; S.push({ y, s: Math.min(.999, Math.max(.001, .5 + (y ? sep : -sep) + gg() * spread)) }); } return S; };
+  const metr = S => { let tp = 0, fp = 0, fnn = 0, tn = 0; S.forEach(o => { const p = o.s >= .5 ? 1 : 0; if (p && o.y) tp++; else if (p) fp++; else if (o.y) fnn++; else tn++; });
+    const f = (p, r) => p + r ? 2 * p * r / (p + r) : 0, pm = tp / (tp + fp || 1), rm = tp / (tp + fnn || 1), pb = tn / (tn + fnn || 1), rb = tn / (tn + fp || 1), n = S.length, fm = f(pm, rm), fb = f(pb, rb), Pn = S.filter(o => o.y).length, Nn = n - Pn;
+    const so = S.slice().sort((a, b) => b.s - a.s); let t = 0, fq = 0; const roc = [[0, 0]], pr = [[0, 1]]; so.forEach((o, i) => { o.y ? t++ : fq++; roc.push([fq / Nn, t / Pn]); pr.push([t / Pn, t / (i + 1)]); });
+    const auc = roc.reduce((a, p, i) => i ? a + (p[0] - roc[i - 1][0]) * (p[1] + roc[i - 1][1]) / 2 : 0, 0), ap = pr.reduce((a, p, i) => i ? a + (p[0] - pr[i - 1][0]) * p[1] : 0, 0);
+    return { cm: [[tn, fp], [fnn, tp]], roc, pr, m: { accuracy: (tp + tn) / n, precision_malicious: pm, recall_malicious: rm, f1_malicious: fm, macro_f1: (fm + fb) / 2, weighted_f1: (fm * Pn + fb * Nn) / n, roc_auc: auc, pr_auc: ap },
+      report: { "0": { precision: pb, recall: rb, "f1-score": fb, support: Nn }, "1": { precision: pm, recall: rm, "f1-score": fm, support: Pn } } }; };
+  const T = metr(ev(.27, .2, 99)), vm = { DummyBaseline: metr(ev(0, 0, 11)).m, LogisticRegression: metr(ev(.2, .26, 12)).m, DecisionTree: metr(ev(.22, .24, 13)).m, RandomForest: metr(ev(.27, .2, 14)).m };
+  const folds = [21, 22, 23, 24, 25].map(s => metr(ev(.27, .21, s)).m.macro_f1);
+  const w = DEMO_FEATURES.map(n => ({ feature: n, importance: Math.pow(r(), 5) })), wt = w.reduce((a, x) => a + x.importance, 0); w.forEach(x => x.importance /= wt); w.sort((a, b) => b.importance - a.importance);
+  const feats = DEMO_FEATURES.map(n => ({ name: n, group: groupOf(n), dtype: "numeric", mean: r() * 50, std: r() * 20, missing_pct: r() < .1 ? r() * 3 : 0, zero_pct: r() * 90 }));
+  const H = []; for (let i = 0; i < 36; i++) { const p = Math.min(.99, Math.max(.01, r() < .6 ? .55 + r() * .43 : r() * .45)); H.push({ id: i + 1, created_at: new Date(Date.now() - (36 - i) * 6.5 * 36e5).toISOString(), package_name: "demo-package-" + (i + 1), prediction: p >= .5 ? 1 : 0, prediction_label: p >= .5 ? "Malicious" : "Presumed Benign", probability_malicious: +p.toFixed(4), model_name: "DEMO RandomForest" }); }
+  return { health: { status: "demo", mode: "demo (no backend contacted)" }, liveness: { status: "demo" },
+    dataset: { dataset_name: "DEMO npm metadata sample", rows: 2000, ecosystem: "npm", label_counts: { Malicious: 1400, "Presumed Benign": 600 }, split_counts: { train: 1200, validation: 400, test: 400 }, feature_count: EXPECTED, label_meanings: { "0": "Presumed Benign", "1": "Malicious" }, caution: "DEMO DATA: synthetic values, not the real dataset.", citation: "DEMO placeholder: replace with the real dataset citation.", license: "DEMO placeholder: replace with the real dataset license." },
+    metrics: { selected_model: "RandomForest (DEMO)", selection_rule: "DEMO: highest validation macro-F1 (placeholder rule).", random_state: 42, hyperparameters: { demo_note: "placeholder values", n_estimators: 200, max_depth: null, class_weight: "balanced" }, independent_test: { ...T.m, classification_report: T.report }, validation: vm, grouped_cv: { metric: "macro_f1", folds, mean: mean(folds) }, evaluation_integrity: ["DEMO text: replace with the backend's evaluation-integrity statements."], warning: WARN },
+    visualizations: { test_confusion_matrix: T.cm }, curves: { source: "demo independent test", roc: T.roc, pr: T.pr },
+    explain: { is_local_explanation: false, method: "DEMO global importance", scope: "global", feature_importance: w }, eda,
+    features: { features: feats }, quality: { rows: 2000, missing_cells: Math.round(feats.reduce((a, f) => a + f.missing_pct * 20, 0)), duplicate_rows: 3, group_overlap_train_test: 0, note: "DEMO values" }, cv: { metric: "macro_f1", folds, mean: mean(folds) }, reportSummary: { note: "DEMO report summary", rows: 2000, feature_count: EXPECTED, selected_model: "RandomForest (DEMO)" }, history: H };
+})();
+const demoProb = v => { const s = v.reduce((a, x) => a + Math.log1p(Math.abs(x)), 0) / (v.length || 1); return 1 / (1 + Math.exp(-(s - 1) * 2.2)); };
+const demoRec = (p, pkg) => ({ prediction: p >= .5 ? 1 : 0, label: p >= .5 ? "Malicious" : "Presumed Benign", probability: +p.toFixed(4), model: "DEMO RandomForest", package_name: pkg || null, warning: "DEMO result from a synthetic scoring function, not the trained model." });
+async function demoRequest(path, { method = "GET", body, signal, params, demoRows }) {
+  await new Promise(r => setTimeout(r, 180 + Math.random() * 260));
+  if (signal?.aborted) throw new ApiError("aborted", "Request cancelled.", path);
+  if (cfg.fail) throw new ApiError("network", "Simulated backend failure (demo mode).", path);
+  if (method === "POST" && path === PATHS.predict) {
+    const f = body?.[PREDICT_FEATURES_KEY]; if (!isObj(f)) throw new ApiError("http", "Missing features object.", path, 422);
+    const miss = FEATURES.filter(n => !(n in f)); if (miss.length) throw new ApiError("http", `Missing ${miss.length} feature(s)`, path, 422);
+    const rec = demoRec(demoProb(FEATURES.map(n => f[n])), body[PREDICT_PACKAGE_KEY]);
+    DEMO.history.push({ id: DEMO.history.length + 1, created_at: new Date().toISOString(), package_name: rec.package_name, prediction: rec.prediction, prediction_label: rec.label, probability_malicious: rec.probability, model_name: rec.model }); return rec;
+  }
+  if (method === "POST" && path === PATHS.batch) return { processed_rows: demoRows.length, results: demoRows.map(r => ({ package: r.package, ...demoRec(demoProb(r.vals)) })) };
+  if (path === "/__demo/eda") return JSON.parse(JSON.stringify(DEMO.eda));
+  if (path === PATHS.history) return DEMO.history.slice(-(params?.limit ?? 100));
+  const key = Object.keys(PATHS).find(k => PATHS[k] === path), v = DEMO[key];
+  if (v === undefined) throw new ApiError("not_provided", NP + ".", path, 404);
+  return JSON.parse(JSON.stringify(v));
+}
+let REAL = Object.freeze([]), schemaDemo = false;
+function applyMode() {
+  if (cfg.demo) { if (!schemaDemo) { REAL = FEATURES; schemaDemo = true; } FEATURES = Object.freeze(DEMO_FEATURES.slice()); }
+  else if (schemaDemo) { FEATURES = REAL; schemaDemo = false; }
+}
+const _setSchema = setSchema; setSchema = function (m) { const v = _setSchema(m); if (cfg.demo) { REAL = FEATURES; FEATURES = Object.freeze(DEMO_FEATURES.slice()); } return v; };
+applyMode();
+
+/* ================= API facade (data access, separate from rendering) ================= */
+const normRec = r => ({ id: r.id, timestamp: r.timestamp ?? r.created_at ?? null, package_name: r.package_name ?? r.package ?? null, prediction: r.prediction ?? r.predicted_class, label: r.label ?? r.prediction_label, probability: r.probability ?? r.probability_malicious, model: r.model ?? r.model_name ?? null, raw: r });
+const api = {
+  async predict(vec, pkg) { const d = await request(PATHS.predict, { method: "POST", body: { [PREDICT_FEATURES_KEY]: vec, ...(pkg ? { [PREDICT_PACKAGE_KEY]: pkg } : {}) } }); const n = normRec(d); need(n.prediction === 0 || n.prediction === 1, "prediction must be 0 or 1", PATHS.predict); need(typeof n.label === "string", "missing label", PATHS.predict); return { ...n, warning: d.warning, package_name: n.package_name ?? (pkg || null) }; },
+  async batch(file, rows) { const fd = new FormData(); fd.append(BATCH_FILE_FIELD, file, file.name); const d = await request(PATHS.batch, { method: "POST", form: fd, timeout: 120000, demoRows: rows }); const list = d.results ?? d.predictions; need(Array.isArray(list), "no results list", PATHS.batch);
+    return list.map((r, i) => { const n = normRec(r); return { row: i + 1, package: r.package ?? r.package_name ?? "\u2014", prediction: n.prediction, label: n.label, probability: n.probability }; }); }
+};
+const saveBlob = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 500); };
+const csvCell = v => { const s = v === null || v === undefined ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const toCSV = (cols, rows) => [cols.map(c => csvCell(c.l)).join(","), ...rows.map(r => cols.map(c => csvCell(r[c.k])).join(","))].join("\n");
+const dl = (name, text) => saveBlob(new Blob([text], { type: "text/csv;charset=utf-8" }), (cfg.demo ? "DEMO_" : "") + name);
+
+/* ================= UI state + generic components ================= */
+const ui = { tab: {}, hid: {}, sel: {} }, TS = {};
+const NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const curTab = (id, items) => ui.tab[id] ?? items[0][0], gs = (id, d) => ui.sel[id] ?? d, off = (id, i) => ui.hid[id + ":" + i];
+const tabbar = (id, items) => { const c = curTab(id, items); return `<div class="tabs" role="tablist">${items.map(([k, l]) => `<button role="tab" class="tab${k === c ? " on" : ""}" aria-selected="${k === c}" data-tab="${id}:${k}">${esc(l)}</button>`).join("")}</div>`; };
+const sel = (id, opts, cur, aria) => `<select id="s-${id}" data-sel="${id}" aria-label="${esc(aria || id)}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${esc(l)}</option>`; }).join("")}</select>`;
+const chips = (id, opts, cur) => `<div class="row">${opts.map(([v, l]) => `<button class="chip${v === cur ? " on" : ""}" aria-pressed="${v === cur}" data-chip="${id}:${v}">${esc(l)}</button>`).join("")}</div>`;
+const lgd = (id, items) => `<div class="lg">${items.map((q, i) => `<button class="lgb" data-leg="${id}:${i}" aria-pressed="${!off(id, i)}" title="Toggle series"><i style="background:${q.c}"></i>${esc(q.n)}</button>`).join("")}</div>`;
+function dtable(id, cols, rows, o = {}) {
+  const t = TS[id] ??= { q: "", sort: null, dir: 1, page: 0, size: o.size ?? 10 }, q = t.q.toLowerCase(); let r = rows;
+  if (q) r = r.filter(x => cols.some(c => String(x[c.k] ?? "").toLowerCase().includes(q)));
+  if (o.filter) r = r.filter(o.filter);
+  if (t.sort) { const k = t.sort; r = r.slice().sort((a, b) => { const x = a[k], y = b[k]; return (typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""))) * t.dir; }); }
+  t.filtered = r; t.cols = cols; const pages_ = Math.max(1, Math.ceil(r.length / t.size)); t.page = Math.min(t.page, pages_ - 1);
+  const sl = r.slice(t.page * t.size, (t.page + 1) * t.size);
+  return `<div class="row"><input type="search" id="q-${id}" data-q="${id}" value="${esc(t.q)}" placeholder="Search\u2026" aria-label="Search table"><span class="sp"></span><span class="sm mu">${int(r.length)} of ${int(rows.length)} rows</span><select data-size="${id}" aria-label="Rows per page">${[10, 25, 50].map(n => `<option${n === t.size ? " selected" : ""}>${n}</option>`).join("")}</select><button data-csv="${id}"><span class="i i-download" aria-hidden="true"></span> CSV</button></div>
+  <div class="scroll"><table><thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}"><button class="th" data-sort="${id}:${c.k}">${esc(c.l)}${t.sort === c.k ? (t.dir > 0 ? ' <span class="i i-up" aria-hidden="true"></span>' : ' <span class="i i-down" aria-hidden="true"></span>') : ""}</button></th>`).join("")}</tr></thead><tbody>${sl.length ? sl.map((x, i) => `<tr${o.row ? ` class="clk" data-row="${id}:${t.page * t.size + i}" tabindex="0"` : ""}>${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.h ? c.h(x[c.k], x) : esc(c.f && x[c.k] != null ? c.f(x[c.k]) : x[c.k] ?? "\u2014")}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="mu">No rows match the current filters.</td></tr>`}</tbody></table></div>
+  <div class="row"><button data-pg="${id}:-1"${t.page <= 0 ? " disabled" : ""}><span class="i i-chev-l" aria-hidden="true"></span> Prev</button><span class="sm mu">Page ${t.page + 1} / ${pages_}</span><button data-pg="${id}:1"${t.page >= pages_ - 1 ? " disabled" : ""}>Next <span class="i i-chev-r" aria-hidden="true"></span></button></div>`;
+}
+const labelPill = l => `<span class="pill ${/malic/i.test(l) ? "dg" : "ok"}">${esc(l)}</span>`;
+const simpleTable = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ================= Chart library (inline SVG; all inputs are data arguments) ================= */
+let uid = 0;
+const CC = { mal: "#F87171", ben: "#22D3A6", pur: "#A855F7", mag: "#D946EF", org: "#FF9F43" }, CLUS = ["#A855F7", "#22D3A6", "#FF9F43", "#D946EF", "#F87171", "#C4B5FD"];
+const classColor = c => c === 1 || /malic/i.test(c) ? CC.mal : CC.ben;
+const tk = v => Math.abs(v) >= 1e4 ? (v / 1e3).toFixed(0) + "k" : Number.isInteger(v) ? String(v) : (+v.toPrecision(3)).toString();
+function nice(a, b, n = 5) { const sp = (b - a) || 1, s0 = sp / n, m = 10 ** Math.floor(Math.log10(s0)), st = [1, 2, 2.5, 5, 10].map(x => x * m).find(x => x >= s0), t = []; for (let v = Math.floor(a / st + 1e-9) * st; v <= b + st * .999 && t.length < 14; v += st) t.push(+v.toPrecision(10)); return t; }
+function frame(o) {
+  const W = o.W ?? 640, H = o.H ?? 320, L = o.L ?? 54, R = 14, T = 14, B = 46, [x0, x1] = o.x, yt = o.yt ?? nice(o.y[0], o.y[1], 5), y0 = o.fy ? o.y[0] : yt[0], y1 = o.fy ? o.y[1] : yt[yt.length - 1];
+  const xt = (o.xt ?? nice(x0, x1, 6)).filter(v => v >= x0 - 1e-9 && v <= x1 + 1e-9), X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B);
+  const g = yt.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L - 7}" y="${Y(v) + 3}" text-anchor="end" class="ax">${tk(v)}</text>`).join("")
+    + xt.map(v => `${o.xgrid ? `<line y1="${T}" y2="${H - B}" x1="${X(v)}" x2="${X(v)}" class="gl"/>` : ""}<text x="${X(v)}" y="${H - B + 15}" text-anchor="middle" class="ax">${tk(v)}</text>`).join("")
+    + `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="axl">${esc(o.xl || "")}</text><text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axl">${esc(o.yl || "")}</text>`;
+  return { W, H, L, R, T, B, X, Y, g };
+}
+const svgOf = (f, inner, label) => `<svg class="ch" viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${esc(label)}">${f.g}${inner}</svg>`;
+function scatter({ id, series, xl, yl, label }) {
+  const vis = series.filter((_, i) => !off(id, i)), all = vis.flatMap(s => s.pts); if (!all.length) return lgd(id, series) + '<div class="notice"><p>All series are hidden. Use the legend to show one.</p></div>';
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), px = (Math.max(...xs) - Math.min(...xs)) * .05 || 1, py = (Math.max(...ys) - Math.min(...ys)) * .05 || 1;
+  const f = frame({ x: [Math.min(...xs) - px, Math.max(...xs) + px], y: [Math.min(...ys) - py, Math.max(...ys) + py], xl, yl, xgrid: 1 });
+  return lgd(id, series) + svgOf(f, series.map((s, i) => off(id, i) ? "" : s.pts.map(p => `<circle class="pt" cx="${f.X(p[0]).toFixed(1)}" cy="${f.Y(p[1]).toFixed(1)}" r="3.8" fill="${s.c}" fill-opacity=".6" stroke="${s.c}"><title>${esc(s.n)} \u00B7 ${esc(xl)}: ${tk(p[0])}, ${esc(yl)}: ${tk(p[1])}</title></circle>`).join("")).join(""), label);
+}
+function histChart({ id, edges, series, xl, label }) {
+  const mx = Math.max(1, ...series.flatMap((s, i) => off(id, i) ? [] : s.counts)), f = frame({ x: [edges[0], edges[edges.length - 1]], y: [0, mx], xl, yl: "Count" });
+  return lgd(id, series) + svgOf(f, series.map((s, i) => off(id, i) ? "" : s.counts.map((c, b) => { const x0 = f.X(edges[b]), x1 = f.X(edges[b + 1]); return `<rect class="bar" x="${x0 + 1}" y="${f.Y(c)}" width="${Math.max(1, x1 - x0 - 2)}" height="${Math.max(0, f.Y(0) - f.Y(c))}" rx="2" fill="${s.c}" fill-opacity=".62"><title>${esc(s.n)} \u00B7 [${tk(edges[b])}, ${tk(edges[b + 1])}): ${c}</title></rect>`; }).join("")).join(""), label);
+}
+function boxChart({ groups, yl, label }) {
+  const vals = groups.flatMap(g => [g.min, g.max, ...g.out]), f = frame({ x: [0, groups.length], y: [Math.min(0, ...vals), Math.max(...vals)], yl, xt: [] }), bw = (f.X(1) - f.X(0)) * .22, Y = f.Y;
+  return svgOf(f, groups.map((g, i) => { const cx = f.X(i + .5); return `<g><line x1="${cx}" x2="${cx}" y1="${Y(g.min)}" y2="${Y(g.max)}" stroke="${g.c}" stroke-width="1.6"/><line x1="${cx - bw / 2}" x2="${cx + bw / 2}" y1="${Y(g.min)}" y2="${Y(g.min)}" stroke="${g.c}" stroke-width="2"/><line x1="${cx - bw / 2}" x2="${cx + bw / 2}" y1="${Y(g.max)}" y2="${Y(g.max)}" stroke="${g.c}" stroke-width="2"/><rect class="bar" x="${cx - bw}" y="${Y(g.q3)}" width="${bw * 2}" height="${Math.max(1, Y(g.q1) - Y(g.q3))}" rx="5" fill="${g.c}" fill-opacity=".35" stroke="${g.c}"><title>${esc(g.n)} \u00B7 min ${tk(g.min)}, Q1 ${tk(g.q1)}, median ${tk(g.med)}, Q3 ${tk(g.q3)}, max ${tk(g.max)}, outliers shown: ${g.out.length}</title></rect><line x1="${cx - bw}" x2="${cx + bw}" y1="${Y(g.med)}" y2="${Y(g.med)}" stroke="#F5F5F5" stroke-width="2.4"/>${g.out.map(o => `<circle cx="${cx}" cy="${Y(o)}" r="3" fill="none" stroke="${g.c}"><title>Outlier ${tk(o)}</title></circle>`).join("")}<text x="${cx}" y="${f.H - f.B + 18}" text-anchor="middle" class="ax">${esc(g.n)}</text></g>`; }).join(""), label);
+}
+function heatmap({ labels, matrix, label }) {
+  const n = labels.length, L = 100, T = 100, cs = Math.min(42, 520 / n), W = L + n * cs + 80, H = T + n * cs + 10, sh = s => s.length > 16 ? "\u2026" + s.slice(-14) : s;
+  const clr = v => { const a = Math.min(1, Math.abs(v)), t = v >= 0 ? [168, 85, 247] : [34, 211, 166], b = [36, 35, 38]; return `rgb(${b.map((x, i) => Math.round(x + (t[i] - x) * a)).join(",")})`; };
+  const cells = matrix.flatMap((row, i) => row.map((v, j) => `<rect class="bar" x="${L + j * cs}" y="${T + i * cs}" width="${cs - 1.5}" height="${cs - 1.5}" rx="3" fill="${clr(v)}"><title>${esc(labels[i])} \u00D7 ${esc(labels[j])}: r = ${v.toFixed(3)}</title></rect>`)).join("");
+  const ls = labels.map((l, i) => `<text x="${L - 6}" y="${T + i * cs + cs / 2 + 3}" text-anchor="end" class="ax">${esc(sh(l))}</text><text transform="translate(${L + i * cs + cs / 2} ${T - 6}) rotate(-45)" class="ax">${esc(sh(l))}</text>`).join("");
+  const cx = L + n * cs + 22, id = "hb" + uid++;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset=".5" stop-color="#242326"/><stop offset="1" stop-color="#22D3A6"/></linearGradient></defs>${cells}${ls}<rect x="${cx}" y="${T}" width="12" height="${n * cs}" rx="4" fill="url(#${id})"/><text x="${cx + 18}" y="${T + 8}" class="ax">+1</text><text x="${cx + 18}" y="${T + n * cs / 2 + 3}" class="ax">0</text><text x="${cx + 18}" y="${T + n * cs}" class="ax">\u22121</text></svg>`;
+}
+function gbars({ id, cats, series, yl, label, ymax, fmt = tk }) {
+  const vis = series.filter((_, i) => !off(id, i)), mx = ymax ?? Math.max(1e-4, ...vis.flatMap(s => s.vals)), f = frame({ x: [0, cats.length], y: [0, mx], yl, xt: [], fy: ymax != null }), bw = f.X(1) - f.X(0), w = bw * .76 / series.length, sh = s => String(s).length > 14 ? String(s).slice(0, 13) + "\u2026" : s;
+  return lgd(id, series) + svgOf(f, cats.map((c, i) => series.map((s, k) => off(id, k) ? "" : `<rect class="bar" x="${f.X(i) + bw * .12 + k * w}" y="${f.Y(s.vals[i])}" width="${Math.max(1, w - 2)}" height="${Math.max(0, f.Y(0) - f.Y(s.vals[i]))}" rx="3" fill="${s.c}"><title>${esc(c)} \u00B7 ${esc(s.n)}: ${esc(fmt(s.vals[i]))}</title></rect>`).join("") + `<text x="${f.X(i + .5)}" y="${f.H - f.B + 15}" text-anchor="middle" class="ax">${esc(sh(c))}</text>`).join(""), label);
+}
+function lineChart({ id, series, xl, yl, x = [0, 1], y = [0, 1], diag, area, label }) {
+  const f = frame({ x, y, xl, yl, xgrid: 1, fy: 1 }), u = uid++; let s = diag ? `<line x1="${f.X(x[0])}" y1="${f.Y(y[0])}" x2="${f.X(x[1])}" y2="${f.Y(y[1])}" stroke="#A1A1AA" stroke-dasharray="4 4"/>` : "";
+  series.forEach((q, i) => { if (off(id, i)) return; const st = Math.max(1, Math.floor(q.pts.length / 160)), p = q.pts.filter((_, k) => k % st === 0 || k === q.pts.length - 1), d = p.map((a, k) => `${k ? "L" : "M"}${f.X(a[0]).toFixed(1)},${f.Y(a[1]).toFixed(1)}`).join(" ");
+    if (area) s += `<defs><linearGradient id="la${u}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${q.c}" stop-opacity=".4"/><stop offset="1" stop-color="${q.c}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${f.X(p[p.length - 1][0])},${f.Y(y[0])} L${f.X(p[0][0])},${f.Y(y[0])} Z" fill="url(#la${u}${i})"/>`;
+    s += `<path d="${d}" fill="none" stroke="${q.c}" stroke-width="2.4" stroke-linejoin="round"/>` + q.pts.filter((_, k) => k % Math.max(1, Math.floor(q.pts.length / 30)) === 0).map(a => `<circle class="pt" cx="${f.X(a[0])}" cy="${f.Y(a[1])}" r="6" fill="${q.c}" fill-opacity="0"><title>${esc(q.n)} \u00B7 ${esc(xl)}: ${tk(a[0])}, ${esc(yl)}: ${tk(a[1])}</title></circle>`).join(""); });
+  return lgd(id, series) + svgOf(f, s, label);
+}
+const gauge = p => { const a = Math.PI * (1 - p), x = 100 + 80 * Math.cos(a), y = 100 - 80 * Math.sin(a); return `<svg viewBox="0 0 200 120" class="gauge" role="img" aria-label="Probability gauge: ${(p * 100).toFixed(1)}% malicious"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22D3A6"/><stop offset=".55" stop-color="#A855F7"/><stop offset="1" stop-color="#F87171"/></linearGradient></defs><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#38343D" stroke-width="14" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 ${x} ${y}" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round"/><text x="100" y="92" text-anchor="middle" class="dn" style="font-size:26px">${(p * 100).toFixed(1)}%</text><text x="100" y="112" text-anchor="middle" class="dl">P(malicious)</text></svg>`; };
+const probHist = (vals, id, label) => { const e = Array.from({ length: 11 }, (_, i) => i / 10), c = Array(10).fill(0); vals.forEach(v => { if (Number.isFinite(v)) c[Math.min(9, Math.floor(v * 10))]++; }); return histChart({ id, edges: e, series: [{ n: "Predictions", c: CC.pur, counts: c }], xl: "P(malicious)", label }); };
+const bandBars = (cats, series, id, yl, label) => gbars({ id, cats, series, yl, label });
+const kv = rows => `<div class="scroll"><table><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td style="white-space:normal">${v}</td></tr>`).join("")}</tbody></table></div>`;
+const pctf = v => Number.isFinite(v) ? pct(v) : "\u2014";
+const ph = (cls, inner) => `<div class="${cls}">${inner}</div>`;
+
+/* ================= PAGE: Dataset ================= */
+pages.dataset = () => {
+  const T = [["over", "Overview"], ["feat", "Feature dictionary"], ["qual", "Data quality"]], cur = curTab("ds", T);
+  let b;
+  if (cur === "over") b = `<div class="grid gk">${kpi("Total samples", "dataset", d => d.rows ?? d.row_count, int, "live")}${kpi("Feature count", "dataset", d => d.feature_count, int, "live")}${kpi("Malicious", "dataset", d => labelCount(d, "mal"), int, "live")}${kpi("Presumed Benign", "dataset", d => labelCount(d, "ben"), int, "live")}</div>
+    <div class="grid g12">${ph("c4", panel("Class distribution", "live", stateView("dataset", d => countBars(d.label_counts))))}${ph("c4", panel("Split distribution", "live", stateView("dataset", d => countBars(d.split_counts))))}
+    ${ph("c4", panel("Dataset information", "live", stateView("dataset", d => kv([["Name", esc(show(d.dataset_name ?? d.name).t)], ["Ecosystem", esc(show(d.ecosystem).t)], ["Label meanings", esc(d.label_meanings === undefined ? NP : JSON.stringify(d.label_meanings))], ["Source / citation", esc(show(deepFind(d, ["citation"])).t)], ["License", esc(show(deepFind(d, ["license"])).t)]]) + (d.caution ? `<p class="sm">${esc(d.caution)}</p>` : ""))))}
+    ${ph("c12", panel("Features per logical group", "live", stateView("features", f => { const c = {}; (f.features || []).forEach(x => { const g = x.group ?? groupOf(x.name); c[g] = (c[g] || 0) + 1; }); return bars(Object.entries(c).map(([l, v]) => ({ l, v }))); })))}</div>`;
+  else if (cur === "feat") b = panel("Feature dictionary", "live", stateView("features", f => {
+    const rows = (f.features || []).map(x => ({ ...x, group: x.group ?? groupOf(x.name), dtype: x.dtype ?? "not reported" })), g = gs("dsg", "all"), t = gs("dst", "all"), opt = ["mean", "std", "missing_pct", "zero_pct"], lab = { mean: "Mean", std: "Std", missing_pct: "Missing %", zero_pct: "Zero %" };
+    const cols = [{ k: "name", l: "Feature" }, { k: "group", l: "Group" }, { k: "dtype", l: "Type" }, ...opt.filter(k => !ui.hid["col:" + k]).map(k => ({ k, l: lab[k], num: 1, f: v => tk(+v) }))];
+    return `<div class="row">${sel("dsg", [["all", "All groups"], ...GROUPS.map(x => [x, x])], g, "Feature group")}${sel("dst", [["all", "All types"], ...[...new Set(rows.map(x => x.dtype))].map(x => [x, x])], t, "Feature type")}<span class="sm mu">Columns:</span>${opt.map(k => `<button class="lgb" data-leg="col:${k}" aria-pressed="${!ui.hid["col:" + k]}">${lab[k]}</button>`).join("")}</div>` + dtable("feat", cols, rows, { filter: x => (g === "all" || x.group === g) && (t === "all" || x.dtype === t) });
+  }, f => !(f.features || []).length));
+  else b = `<div class="grid g12">${ph("c5", panel("Data integrity (backend report)", "live", stateView("quality", q => kv([["Rows", esc(show(mv(q, ["rows", "n_rows", "row_count"]), int).t)], ["Missing cells", esc(show(mv(q, ["missing_cells", "total_missing", "missing_values"]), int).t)], ["Duplicate rows", esc(show(mv(q, ["duplicate_rows", "duplicates", "n_duplicates"]), int).t)], ["Group overlap train/test", esc(show(mv(q, ["group_overlap_train_test", "group_overlap", "group_leakage"]), int).t)]]) + '<p class="sm mu">Complete backend response:</p>' + gkv(q))))}
+    ${ph("c7", panel("Highest missing-value rates (top 12 features)", "live", stateView("features", f => { const a = (f.features || []).filter(x => Number.isFinite(x.missing_pct)).sort((x, y) => y.missing_pct - x.missing_pct).slice(0, 12); if (!(f.features || []).some(x => x.missing_pct !== undefined)) return na("The features endpoint does not report per-feature missing rates."); return a.some(x => x.missing_pct > 0) ? bars(a.map(x => ({ l: x.name, v: x.missing_pct, c: "linear-gradient(90deg,#FF9F43,#D946EF)" })), v => v.toFixed(2) + "%") : '<div class="notice"><p>No missing values reported for any feature.</p></div>'; })))}
+    ${ph("c12", panel("Distribution of zero-value share across features", "live", stateView("features", f => { const v = (f.features || []).map(x => x.zero_pct / 100).filter(Number.isFinite); return v.length ? probHist(v, "zp", "Zero share histogram").replace("P(malicious)", "Zero share") : na("The features endpoint does not report per-feature zero shares."); })))}</div>`;
+  return tabbar("ds", T) + b;
+};
+
+/* ================= PAGE: EDA ================= */
+/* ================= LIVE API ADAPTERS (v-final) =================
+ Real backend schemas for the endpoints below were NOT available when this was written. Adapters accept several common shapes and
+ throw an explicit "unrecognized response shape (received keys ...)" error otherwise, so a component shows an honest unavailable
+ state instead of invented data. Replace/extend them once the real JSON is known. Demo data is returned already normalized. */
+const EDA_PATHS = { summary: "/api/v1/eda/summary", stats: "/api/v1/eda/feature-statistics", compare: "/api/v1/eda/feature-comparison", pca: "/api/v1/eda/pca", clusters: "/api/v1/eda/clusters", kmeans: "/api/v1/eda/kmeans-model-selection", figures: "/api/v1/eda/figures" };
+const arr = (r, ks) => Array.isArray(r) ? r : isObj(r) ? (ks.map(k => r[k]).find(Array.isArray) ?? null) : null;
+const num = v => typeof v === "number" && Number.isFinite(v) ? v : (typeof v === "string" && v.trim() !== "" && Number.isFinite(+v) ? +v : undefined);
+const pickN = (o, ks) => { for (const k of ks) { const v = num(o?.[k]); if (v !== undefined) return v; } };
+const pickS = (o, ks) => { for (const k of ks) if (typeof o?.[k] === "string") return o[k]; };
+const keysOf = r => isObj(r) ? (Object.keys(r).slice(0, 12).join(", ") || "(empty object)") : Array.isArray(r) ? "array(" + r.length + ")" : typeof r;
+const classOf = v => v === undefined || v === null ? undefined : (v === 1 || v === "1" || /malic/i.test(String(v))) ? 1 : (v === 0 || v === "0" || /benign/i.test(String(v))) ? 0 : undefined;
+function pts(c, xk, yk) {
+  if (isObj(c)) { const inner = c.points ?? c.curve ?? c.data; if (inner !== undefined) c = inner; }
+  if (Array.isArray(c)) { const p = c.map(a => Array.isArray(a) ? [num(a[0]), num(a[1])] : isObj(a) ? [pickN(a, xk), pickN(a, yk)] : [undefined, undefined]); return p.length > 1 && p.every(a => a[0] !== undefined && a[1] !== undefined) ? p : null; }
+  if (isObj(c)) { const x = xk.map(k => c[k]).find(Array.isArray), y = yk.map(k => c[k]).find(Array.isArray); if (x && y && x.length === y.length && x.length > 1) { const p = x.map((v, i) => [num(v), num(y[i])]); return p.every(a => a[0] !== undefined && a[1] !== undefined) ? p : null; } }
+  return null;
+}
+function adaptCurves(raw, ep) {
+  if (isObj(raw) && Array.isArray(raw.roc) && Array.isArray(raw.pr)) return raw;
+  const rc = raw?.roc_curve, pc = raw?.precision_recall_curve, roc = pts(rc, ["fpr", "false_positive_rate", "x"], ["tpr", "true_positive_rate", "recall", "y"]), pr = pts(pc, ["recall", "x"], ["precision", "y"]);
+  if (!roc && !pr) throw new ApiError("invalid_response", "Curves: roc_curve / precision_recall_curve are not in a recognized coordinate format (received keys: " + keysOf(raw) + "; roc_curve: " + keysOf(rc) + "; precision_recall_curve: " + keysOf(pc) + ").", ep);
+  return { source: pickS(raw, ["source", "split", "dataset"]) ?? "backend /api/v1/metrics/curves", roc, pr, roc_auc: pickN(rc, ["auc", "roc_auc"]) ?? pickN(raw, ["roc_auc"]), pr_auc: pickN(pc, ["auc", "average_precision", "pr_auc"]) ?? pickN(raw, ["pr_auc", "average_precision"]) };
+}
+function adaptCv(raw, ep) {
+  if (isObj(raw) && Array.isArray(raw.folds)) return raw;
+  let f = arr(raw, ["scores", "fold_scores", "folds", "cv_scores", "results"]);
+  if (f && f.every(isObj)) f = f.map(x => pickN(x, ["macro_f1", "f1_macro", "score", "value", "accuracy", "roc_auc"])); else if (f) f = f.map(num);
+  if (!f || !f.length || f.some(v => v === undefined)) throw new ApiError("invalid_response", "Cross-validation: no per-fold scores recognized (received keys: " + keysOf(raw) + ").", ep);
+  return { metric: pickS(raw, ["metric", "scoring"]) ?? "score", folds: f, mean: pickN(raw, ["mean", "mean_score", "cv_mean"]) ?? f.reduce((a, b) => a + b, 0) / f.length };
+}
+const adaptFeatureItems = list => list.map(x => typeof x === "string" ? { name: x } : isObj(x) ? { name: pickS(x, ["name", "feature", "feature_name", "column"]), group: pickS(x, ["group", "category"]), dtype: pickS(x, ["dtype", "type"]), mean: pickN(x, ["mean"]), std: pickN(x, ["std", "stdev"]), missing_pct: pickN(x, ["missing_pct", "missing_percent", "missing_rate"]), zero_pct: pickN(x, ["zero_pct", "zero_percent"]), importance: pickN(x, ["importance", "feature_importance"]) } : null).filter(x => x && x.name);
+async function loadFeatures(signal) {
+  const raw = await requestAllPages(PATHS.features, {
+    signal,
+    listKeys: ["features", "items", "results", "data", "feature_names"]
+  });
+
+  const list = arr(raw, [
+    "features",
+    "items",
+    "results",
+    "data",
+    "feature_names"
+  ]);
+
+  if (!list) {
+    throw new ApiError(
+      "invalid_response",
+      "Features: no list found.",
+      PATHS.features
+    );
+  }
+
+  return {
+    features: adaptFeatureItems(list),
+    truncated: undefined
+  };
+}
+function adaptStats(raw) {
+  let rows = arr(raw, ["statistics", "features", "items", "data", "stats"]);
+  if (!rows && isObj(raw)) { const v = Object.values(raw); if (v.length && v.every(isObj)) rows = Object.entries(raw).map(([k, x]) => ({ feature: k, ...x })); }
+  const out = rows ? rows.map(r => ({ feature: pickS(r, ["feature", "name", "feature_name", "index"]), mean: pickN(r, ["mean"]), std: pickN(r, ["std"]), min: pickN(r, ["min"]), median: pickN(r, ["median", "50%", "p50"]), max: pickN(r, ["max"]) })).filter(r => r.feature && (r.mean !== undefined || r.median !== undefined)) : [];
+  return out.length ? out : null;
+}
+function adaptCompare(raw) {
+  const rows = arr(raw, ["features", "comparison", "items", "data", "results"]) ?? (isObj(raw) && Object.keys(raw).length && Object.values(raw).every(isObj) ? Object.entries(raw).map(([k, v]) => ({ feature: k, ...v })) : null);
+  if (!rows) return null;
+
+  const cm = {}, as = [];
+
+  rows.forEach(r => {
+    const f = pickS(r, ["feature", "name", "feature_name"]);
+    if (!f) return;
+
+    let m, b;
+
+    Object.entries(r).forEach(([k, v]) => {
+      const x = num(v);
+      if (x === undefined) return;
+
+      if (/malic|(^|_)1$/i.test(k) && /mean|avg|class|malic/i.test(k)) m ??= x;
+      else if (/benign|(^|_)0$/i.test(k) && /mean|avg|class|benign/i.test(k)) b ??= x;
+    });
+
+    if (m !== undefined && b !== undefined) {
+      cm[f] = { Malicious: m, "Presumed Benign": b };
+    }
+
+    const sep = pickN(r, [
+      "absolute_effect_size",
+      "effect_size",
+      "cohens_d",
+      "abs_diff",
+      "difference",
+      "diff",
+      "score",
+      "importance"
+    ]);
+
+    if (sep !== undefined) {
+      as.push({ feature: f, importance: Math.abs(sep) });
+    }
+  });
+
+  return Object.keys(cm).length || as.length
+    ? {
+        class_means: Object.keys(cm).length ? cm : undefined,
+        association: as.length
+          ? as.sort((a, b) => b.importance - a.importance)
+          : undefined
+      }
+    : null;
+}
+function adaptPca(raw) {
+  const ev = arr(raw, ["explained_variance_ratio", "explained_variance", "variance_ratio"])?.map(num).filter(v => v !== undefined), list = arr(raw, ["points", "coordinates", "projection", "scores", "data", "samples"]);
+  const points = list?.map(p => ({ x: Array.isArray(p) ? num(p[0]) : pickN(p, ["pc1", "PC1", "x", "PC_1"]), y: Array.isArray(p) ? num(p[1]) : pickN(p, ["pc2", "PC2", "y", "PC_2"]), c: classOf(p?.label ?? p?.class ?? p?.target ?? p?.label_name ?? p?.is_malicious), k: pickN(p, ["cluster", "kmeans_cluster"]) })).filter(p => p.x !== undefined && p.y !== undefined);
+  return ev?.length || points?.length ? { explained: ev?.length ? ev : undefined, points: points?.length ? points : undefined } : null;
+}
+function adaptClusters(raw) {
+  if (!isObj(raw)) return null; const k = pickN(raw, ["k", "n_clusters", "selected_k"]), asg = arr(raw, ["labels", "assignments", "cluster_labels", "clusters"])?.map(num), cc = raw.cluster_class ?? raw.crosstab ?? raw.cluster_distribution ?? raw.distribution; let matrix;
+  if (Array.isArray(cc) && cc.every(r => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))) matrix = cc;
+  else if (isObj(cc)) { const m = Object.values(cc).filter(isObj).map(v => { const b = Object.entries(v).find(([n]) => /benign|^0$/i.test(n)), q = Object.entries(v).find(([n]) => /malic|^1$/i.test(n)); return b && q && Number.isFinite(b[1]) && Number.isFinite(q[1]) ? [b[1], q[1]] : null; }); if (m.length && m.every(Boolean)) matrix = m; }
+  return k === undefined && !asg && !matrix ? null : { selected_k: k, assignments: asg && asg.every(v => v !== undefined) ? asg : undefined, cluster_class: matrix };
+}
+function adaptKmeans(raw) {
+  let rows = arr(raw, ["scores", "k_scores", "results", "models", "data"]);
+  if (!rows && isObj(raw)) { const e = Object.entries(raw).filter(([k, v]) => /^\d+$/.test(k) && (num(v) !== undefined || isObj(v))); if (e.length) rows = e.map(([k, v]) => ({ k: +k, ...(isObj(v) ? v : { silhouette: v }) })); }
+  const ks = rows?.map(r => ({ k: pickN(r, ["k", "n_clusters"]), silhouette: pickN(r, ["silhouette", "silhouette_score"]) })).filter(r => r.k !== undefined && r.silhouette !== undefined);
+  return ks?.length ? { k_scores: ks, selected_k: pickN(raw, ["selected_k", "best_k", "k"]) } : null;
+}
+function adaptFigures(raw) {
+  const l = arr(raw, ["figures", "files", "items", "data"]); if (!l) return null;
+  return l.map(x => { const name = typeof x === "string" ? x : pickS(x, ["filename", "name", "file"]); const u = isObj(x) ? pickS(x, ["url", "path"]) : undefined; return name ? { name, url: u ? (/^https?:/.test(u) ? u : cfg.base + u) : cfg.base + EDA_PATHS.figures + "/" + encodeURIComponent(name) } : null; }).filter(Boolean);
+}
+function applyEdaPart(E, n, raw) {
+  const bad = () => { throw new Error("unrecognized response shape (received: " + keysOf(raw) + ")"); };
+  if (n === "summary") E.summary = raw; else if (n === "stats") E.stats = adaptStats(raw) ?? bad();
+  else if (n === "compare") { Object.assign(E, adaptCompare(raw) ?? bad()); E.association_label = "Class separation (|effect| from /eda/feature-comparison)"; }
+  else if (n === "pca") E.pca = adaptPca(raw) ?? bad(); else if (n === "clusters") E.clusters = adaptClusters(raw) ?? bad();
+  else if (n === "kmeans") E.kmeans = adaptKmeans(raw) ?? bad(); else if (n === "figures") E.figures = adaptFigures(raw) ?? bad();
+}
+async function loadEda(signal) {
+  if (cfg.demo) {
+    return demoRequest("/__demo/eda", { signal });
+  }
+
+  const names = Object.keys(EDA_PATHS);
+
+  const res = await Promise.allSettled(
+    names.map(n => {
+      if (n === "stats") {
+        return requestAllPages(EDA_PATHS[n], {
+          signal,
+          listKeys: ["statistics", "features", "items", "data", "stats"]
+        });
+      }
+
+      if (n === "compare") {
+        return requestAllPages(EDA_PATHS[n], {
+          signal,
+          listKeys: ["features", "comparison", "items", "data", "results"]
+        });
+      }
+
+      return request(EDA_PATHS[n], { signal });
+    })
+  );
+
+  const E = { _parts: {} };
+  let first;
+
+  res.forEach((r, i) => {
+    const n = names[i];
+
+    if (r.status === "rejected") {
+      const e = r.reason instanceof ApiError
+        ? r.reason
+        : new ApiError("network", String(r.reason), EDA_PATHS[n]);
+
+      if (e.kind === "aborted") throw e;
+
+      E._parts[n] = {
+        ok: false,
+        error: e.kind === "not_provided" ? NP : e.message,
+        kind: e.kind
+      };
+
+      first ??= e;
+      return;
+    }
+
+    try {
+      applyEdaPart(E, n, r.value);
+      E._parts[n] = { ok: true };
+    } catch (err) {
+      E._parts[n] = {
+        ok: false,
+        error: err.message
+      };
+
+      first ??= err;
+    }
+  });
+
+  const vals = Object.values(E._parts);
+
+  if (vals.every(p => !p.ok)) {
+    throw vals.every(p => p.kind === "not_provided")
+      ? new ApiError("not_provided", NP + ".", "/api/v1/eda/*", 404)
+      : (
+          first instanceof ApiError
+            ? first
+            : new ApiError(
+                "invalid_response",
+                first.message,
+                "/api/v1/eda/*"
+              )
+        );
+  }
+
+  if (E.clusters) {
+    E.kmeans = {
+      ...(E.kmeans ?? {}),
+      selected_k: E.clusters.selected_k ?? E.kmeans?.selected_k,
+      cluster_class: E.clusters.cluster_class
+    };
+
+    if (
+      E.pca?.points &&
+      E.clusters.assignments?.length === E.pca.points.length
+    ) {
+      E.pca.points.forEach((p, i) => {
+        p.k = E.clusters.assignments[i];
+      });
+    }
+  }
+
+  return E;
+}
+const LOADERS = { eda: s => loadEda(s), features: s => loadFeatures(s), curves: async s => adaptCurves(await request(PATHS.curves, { signal: s }), PATHS.curves), cv: async s => adaptCv(await request(PATHS.cv, { signal: s }), PATHS.cv) };
+const gkv = o => { const rows = isObj(o) ? Object.entries(o) : Array.isArray(o) ? o.slice(0, 30).map((v, i) => [String(i), v]) : []; return rows.length ? kv(rows.map(([k, v]) => [esc(k), esc(typeof v === "object" && v !== null ? JSON.stringify(v).slice(0, 300) : String(v))])) : '<div class="notice"><p>Empty response.</p></div>'; };
+const partNote = E => { const p = E._parts; if (!p) return ""; const bad = Object.entries(p).filter(([, v]) => !v.ok); return bad.length ? '<div class="notice stale"><strong>' + bad.length + " of " + Object.keys(p).length + " EDA endpoints did not provide usable data</strong><p>" + bad.map(([k, v]) => esc(k + ": " + v.error)).join(" | ") + "</p></div>" : ""; };
+function schemaCheck() {
+  const fe = entry("features"); if (!fe.data) return ["", "Backend feature list not loaded (" + fe.status + ")."];
+  const names = fe.data.features.map(f => f.name), uniq = new Set(names).size === names.length, base = names.length + " names from /api/v1/features" + (uniq ? "" : " (contains duplicates)") + (names.length === EXPECTED ? "" : ", expected " + EXPECTED);
+  if (!FEATURES.length) return ["wn", "model_metadata.json is not loaded. Backend lists " + base + "."];
+  const same = names.length === FEATURES.length && FEATURES.every(f => names.includes(f));
+  return same && FEATURES.every((f, i) => names[i] === f) ? ["ok", "Schema matches the backend feature list (" + base + ", same order)."] : same ? ["wn", "Same names, different order: " + base + "."] : ["dg", "Schema mismatch: loaded " + FEATURES.length + " names vs " + base + "."];
+}
+function cvView() {
+  const ce = entry("cv"), fb = entry("metrics").data?.grouped_cv, draw = g => gbars({ id: "cv", cats: g.folds.map((_, i) => "Fold " + (i + 1)), series: [{ n: g.metric ?? "score", c: CC.org, vals: g.folds }], yl: g.metric ?? "score", ymax: 1, label: "Grouped CV fold scores", fmt: dec }) + "<p class=\"sm mu\">Mean: " + pctf(g.mean) + "</p>";
+  if (ce.data || !(fb && Array.isArray(fb.folds))) return stateView("cv", draw);
+  return draw(fb) + '<p class="sm mu">From the metrics response (the cross-validation endpoint returned no data).</p>';
+}
+
+/* ================= PAGE: EDA (combines the detailed endpoints) ================= */
+pages.eda = () => {
+  const T = [["sum", "Summary"], ["dist", "Distributions"], ["rel", "Relationships"], ["pca", "PCA & Clustering"], ["fig", "Figures"]], cur = curTab("eda", T);
+  const body = stateView("eda", E => {
+    const CN = ["Presumed Benign", "Malicious"], note = partNote(E), nd = m => na(m);
+    if (cur === "sum") return note + `<div class="grid g12">${E.summary !== undefined ? ph("c12", panel("EDA summary (backend response)", "hist", gkv(E.summary))) : ""}${ph("c7", panel("Statistical summary", "hist", E.stats ? dtable("edasum", [{ k: "feature", l: "Feature" }, ...["mean", "std", "min", "median", "max"].map(k => ({ k, l: k[0].toUpperCase() + k.slice(1), num: 1, f: v => tk(+v) }))], E.stats, { size: 10 }) : nd("Feature statistics are not available."))) }${ph("c5", panel(E.association_label ?? "Feature association with class (|r|)", "hist", E.association ? rankBars(E.association.slice(0, 12).map(a => ({ l: a.feature, v: a.importance }))) + '<p class="sm mu">Association is not causation.</p>' : nd("No class-association data available.")))}</div>`;
+    if (cur === "dist") {
+      const feats = E.hist ? Object.keys(E.hist) : [], f = gs("edaf", feats[0]), cl = gs("edac", "all"), keep = c => cl === "all" || cl === c, h = E.hist?.[f], b = E.box?.[f];
+      const tool = feats.length ? `<div class="row">${sel("edaf", feats, f, "Feature")}${chips("edac", [["all", "Both classes"], ["Malicious", "Malicious"], ["Presumed Benign", "Presumed Benign"]], cl)}</div>` : "";
+      const cmp = E.class_means ? (() => { const names = Object.keys(E.class_means).slice(0, 12), ratio = names.every(n => E.stats?.find(s => s.feature === n)?.mean > 0); return gbars({ id: "cmp" + ratio, cats: names, series: CN.map(c => ({ n: c, c: classColor(c), vals: names.map(n => ratio ? E.class_means[n][c] / E.stats.find(s => s.feature === n).mean : E.class_means[n][c]) })), yl: ratio ? "Class mean / overall mean" : "Class mean", label: "Feature comparison by class" }); })() : nd("Class means are not available.");
+      const unavail = "Distribution data is not provided by the available EDA endpoints. Backend-generated plots are in the Figures tab.";
+      return note + tool + `<div class="grid g12">${ph("c6", panel("Histogram" + (f ? ": " + f : ""), "hist", h ? histChart({ id: "eh", edges: h.edges, series: CN.filter(keep).map(c => ({ n: c, c: classColor(c), counts: h.counts[c] })), xl: f, label: "Histogram by class" }) + `<p class="sm mu">Values above the ${esc(h.clipped_above ?? "upper")} percentile are clipped.</p>` : nd(unavail)))}${ph("c6", panel("Box plot", "hist", b ? boxChart({ groups: CN.filter(keep).map(c => ({ n: c, c: classColor(c), ...b[c], out: b[c].outliers })), yl: f, label: "Box plot by class" }) + `<p class="sm mu">${CN.filter(keep).map(c => esc(c) + ": " + b[c].outliers.length + " outlier(s) shown").join(" | ")}</p>` : nd(unavail)))}${ph("c12", panel("Feature comparison by class", "hist", cmp))}</div>`;
+    }
+    if (cur === "rel") {
+      const sf = E.scatter?.features ?? [], xf = gs("sx", sf[0]), yf = gs("sy", sf[1] ?? sf[0]), xi = sf.indexOf(xf), yi = sf.indexOf(yf);
+      const sc = E.scatter && xi >= 0 && yi >= 0 ? `<div class="row">${sel("sx", sf, xf, "X feature")}<span class="mu">vs</span>${sel("sy", sf, yf, "Y feature")}</div>` + scatter({ id: "sc", xl: xf, yl: yf, label: "Feature scatter plot", series: CN.map((c, ci) => ({ n: c, c: classColor(c), pts: E.scatter.points.filter(p => p.c === ci).map(p => [p.v[xi], p.v[yi]]) })) }) : nd("Scatter-plot data is not provided by the available EDA endpoints.");
+      const hm = E.correlation ? heatmap({ labels: E.correlation.labels, matrix: E.correlation.matrix, label: "Pearson correlation heatmap" }) + '<p class="sm mu">Pearson r between features. Purple = positive, teal = negative.</p>' : nd("Correlation data is not provided by the available EDA endpoints.");
+      return note + `<div class="grid g12">${ph("c6", panel("Scatter plot", "hist", sc))}${ph("c6", panel("Correlation heatmap", "hist", hm))}</div>`;
+    }
+    if (cur === "fig") { const figs = E.figures; return note + panel("Backend-generated EDA figures", "hist", figs ? (figs.length ? '<div class="figs">' + figs.map(x => `<figure><img loading="lazy" src="${esc(x.url)}" alt="${esc(x.name)}"><figcaption class="sm mu">${esc(x.name)}</figcaption></figure>`).join("") + "</div>" : '<div class="notice"><p>The backend lists no figures.</p></div>') : nd("The figures list is not available (" + (cfg.demo ? "not part of demo data" : "see endpoint status") + ").")); }
+    const pc = E.pca, km = E.kmeans, hasK = !!pc?.points?.some(p => p.k !== undefined), mode = hasK ? gs("pcm", "class") : "class"; let ser = null;
+    if (pc?.points?.length) { if (mode === "cluster") { const ks = [...new Set(pc.points.map(p => p.k))].sort((a, b) => a - b); ser = ks.map(k => ({ n: "Cluster " + k, c: CLUS[k % 6], pts: pc.points.filter(p => p.k === k).map(p => [p.x, p.y]) })); } else if (pc.points.some(p => p.c !== undefined)) ser = CN.map((c, ci) => ({ n: c, c: classColor(c), pts: pc.points.filter(p => p.c === ci).map(p => [p.x, p.y]) })).filter(s => s.pts.length); else ser = [{ n: "Samples", c: CC.pur, pts: pc.points.map(p => [p.x, p.y]) }]; }
+    let cum = 0; const ex = pc?.explained?.slice(0, 10);
+    return note + `<div class="grid g12">${ph("c8", panel("PCA projection (2D)", "hist", ser ? (hasK ? chips("pcm", [["class", "Color by class"], ["cluster", "Color by K-Means cluster"]], mode) : "") + scatter({ id: "pca" + mode, series: ser, xl: "PC1", yl: "PC2", label: "PCA 2D projection" }) : nd("No PCA coordinates available.")))}
+      ${ph("c4", panel("Explained variance", "hist", ex ? gbars({ id: "ev", cats: ex.map((_, i) => "PC" + (i + 1)), series: [{ n: "Per component", c: CC.pur, vals: ex }, { n: "Cumulative", c: CC.org, vals: ex.map(v => cum += v) }], yl: "Explained variance ratio", label: "PCA explained variance", ymax: 1, fmt: v => pct(v) }) : nd("No explained-variance data available.")))}
+      ${ph("c6", panel("Silhouette score by k", "hist", km?.k_scores ? gbars({ id: "sil", cats: km.k_scores.map(s => "k=" + s.k), series: [{ n: "Silhouette", c: CC.mag, vals: km.k_scores.map(s => Math.max(0, s.silhouette)) }], yl: "Silhouette score", label: "Silhouette comparison", fmt: v => v.toFixed(4) }) + (km.selected_k !== undefined ? `<p class="sm mu">Selected k = ${km.selected_k}. Scores near 0 indicate weak cluster separation.</p>` : "") : nd("No K-Means model-selection data available.")))}
+      ${ph("c6", panel("Cluster composition", "hist", km?.cluster_class ? gbars({ id: "cc", cats: km.cluster_class.map((_, i) => "Cluster " + i), series: CN.map((c, ci) => ({ n: c, c: classColor(c), vals: km.cluster_class.map(r => r[ci]) })), yl: "Samples", label: "Cluster distribution by class", fmt: int }) : nd("No cluster-by-class distribution available.")))}</div>`;
+  });
+  return tabbar("eda", T) + body;
+};
+
+/* ================= PAGE: Features ================= */
+pages.features = () => panel("Feature catalog", "live", stateView("features", f => {
+  const rows = f.features.map(x => ({ ...x, group: x.group ?? groupOf(x.name), dtype: x.dtype ?? "not reported" })), g = gs("fpg", "all"), t = gs("fpt", "all"), lab = { mean: "Mean", std: "Std", missing_pct: "Missing %", zero_pct: "Zero %", importance: "Importance" };
+  const opt = Object.keys(lab).filter(k => rows.some(r => r[k] !== undefined)), cols = [{ k: "name", l: "Feature" }, { k: "group", l: "Group" }, { k: "dtype", l: "Type" }, ...opt.filter(k => !ui.hid["fp:" + k]).map(k => ({ k, l: lab[k], num: 1, f: v => tk(+v) }))], sc = schemaCheck(), cnt = {};
+  rows.forEach(r => cnt[r.group] = (cnt[r.group] || 0) + 1);
+  return `<p><span class="pill ${sc[0]}">${esc(sc[1])}</span></p>` + (f.truncated ? `<div class="notice stale"><p>${esc(f.truncated)}</p></div>` : "") + `<div class="row">${sel("fpg", [["all", "All groups"], ...GROUPS.map(x => [x, x])], g, "Feature group")}${sel("fpt", [["all", "All types"], ...[...new Set(rows.map(x => x.dtype))].map(x => [x, x])], t, "Feature type")}${opt.length ? '<span class="sm mu">Columns:</span>' + opt.map(k => `<button class="lgb" data-leg="fp:${k}" aria-pressed="${!ui.hid["fp:" + k]}">${lab[k]}</button>`).join("") : ""}</div>` + dtable("featp", cols, rows, { filter: x => (g === "all" || x.group === g) && (t === "all" || x.dtype === t) }) + "<h2 class=\"sm\">Features per logical group</h2>" + bars(Object.entries(cnt).map(([l, v]) => ({ l, v })));
+}, f => !f.features.length));
+
+/* ================= PAGE: Model Performance ================= */
+pages.performance = () => {
+  const K = [["Accuracy", ["accuracy"], pct], ["Malicious precision", ["precision_malicious", "malicious_precision"], pct], ["Malicious recall", ["recall_malicious", "malicious_recall"], pct], ["Malicious F1", ["f1_malicious", "malicious_f1"], pct], ["Macro-F1", ["macro_f1"], pct], ["Weighted-F1", ["weighted_f1"], pct], ["ROC-AUC", ["roc_auc"], dec], ["PR-AUC", ["pr_auc"], dec]];
+  const pm = gs("pm", "macro_f1"), MET = [["accuracy", "Accuracy"], ["macro_f1", "Macro-F1"], ["weighted_f1", "Weighted-F1"], ["roc_auc", "ROC-AUC"], ["pr_auc", "PR-AUC"]];
+  return `<div class="grid gk">${K.map(([l, ks, f]) => kpi(l, "metrics", d => mv(testObj(d), ks), f, "hist")).join("")}</div><p class="sm mu">KPI cards show independent test results. Validation results are shown separately below and were used for model selection.</p>
+  <div class="grid g12">${ph("c6", panel("Independent test confusion matrix", "hist", stateView("visualizations", v => { const m = toMatrix(deepFind(v, ["test_confusion_matrix", "confusion_matrix"])); return m ? cmHeat(m) + `<p class="sm" style="color:var(--wn)">False negatives (malicious predicted Presumed Benign): <b>${int(m[1][0])}</b></p>` : na("No usable test confusion matrix."); })))}
+  ${ph("c6", panel("Classification report (independent test)", "hist", stateView("metrics", m => { const rep = testObj(m) && deepFind(testObj(m), ["classification_report"]); const rows = isObj(rep) ? Object.entries(rep).filter(([, v]) => isObj(v)) : []; return rows.length ? simpleTable(["Class", "Precision", "Recall", "F1", "Support"], rows.map(([k, v]) => [esc(clsName(k)), pctf(v.precision), pctf(v.recall), pctf(v["f1-score"] ?? v.f1), v.support ?? "\u2014"])) : na("No classification report."); })))}
+  ${ph("c6", panel("ROC curve (independent test)", "hist", stateView("curves", c => { const r = c.roc; if (!Array.isArray(r) || r.length < 2) return na("The curves response has no ROC coordinates."); return lineChart({ id: "roc", series: [{ n: "ROC", c: CC.pur, pts: r }], xl: "False positive rate", yl: "True positive rate", diag: 1, area: 1, label: "ROC curve" }) + `<p class="sm mu">Dashed line = no-skill baseline. Source: ${esc(c.source ?? NP)}.${c.roc_auc !== undefined ? " AUC reported by backend: " + dec(c.roc_auc) + "." : ""}</p>`; })))}
+  ${ph("c6", panel("Precision-Recall curve (independent test)", "hist", stateView("curves", c => { const r = c.pr; if (!Array.isArray(r) || r.length < 2) return na("The curves response has no PR coordinates."); return lineChart({ id: "prc", series: [{ n: "PR", c: CC.mag, pts: r }], xl: "Recall", yl: "Precision", area: 1, label: "Precision-Recall curve" }) + `<p class="sm mu">Curves are drawn only from coordinates supplied by the backend.</p>`; })))}
+  ${ph("c7", panel("Model comparison (validation)", "hist", stateView("metrics", m => { const v = deepFind(m, ["validation", "validation_metrics"]); if (!isObj(v)) return na("No validation metrics."); const names = Object.keys(v).filter(n => Number.isFinite(v[n]?.[pm])); if (!names.length) return chips("pm", MET, pm) + na("The selected metric is not present in the validation metrics."); return chips("pm", MET, pm) + gbars({ id: "mc" + pm, cats: names, series: [{ n: MET.find(x => x[0] === pm)[1], c: CC.pur, vals: names.map(n => v[n][pm] ?? 0) }], yl: MET.find(x => x[0] === pm)[1], ymax: 1, label: "Validation model comparison", fmt: dec }) + `<p class="sm mu">Validation results guided model selection. They are not independent test results.</p>`; })))}
+  ${ph("c5", panel("Validation metrics and dummy baseline", "hist", stateView("metrics", m => { const v = deepFind(m, ["validation", "validation_metrics"]); if (!isObj(v)) return na(); return simpleTable(["Model", ...MET.map(x => x[1])], Object.entries(v).map(([n, r]) => [esc(n) + (/dummy/i.test(n) ? ' <span class="badge">baseline</span>' : ""), ...MET.map(x => pctf(r[x[0]]))])); })))}
+  ${ph("c6", panel("Grouped cross-validation", "hist", cvView()))}
+  ${ph("c6", panel("Model selection and evaluation integrity", "hist", stateView("metrics", m => kv([["Selected model", esc(show(m.selected_model).t)], ["Selection rule", esc(show(m.selection_rule).t)], ["Random state", esc(show(m.random_state).t)], ["Evaluation integrity", Array.isArray(m.evaluation_integrity) ? m.evaluation_integrity.map(esc).join("<br>") : NP], ["Hyperparameters", `<pre class="mono sm scroll" style="margin:0">${esc(m.hyperparameters === undefined ? NP : JSON.stringify(m.hyperparameters, null, 2))}</pre>`]]))))}
+  </div>`;
+};
+
+/* ================= PAGE: Explainability ================= */
+pages.explain = () => panel("Global feature importance", "hist", stateView("explain", x => {
+  const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances"])); if (!fi) return na("No feature importance list in the explain response.");
+  const n = +gs("fn", 10), tot = fi.reduce((a, b) => a + b[1], 0) || 1; let c = 0; const rows = fi.map(([f, v], i) => ({ rank: i + 1, feature: f, group: groupOf(f), importance: v, cumulative: (c += v) / tot }));
+  return `<div class="pill ${x.is_local_explanation === false ? "ok" : "wn"}">${x.is_local_explanation === false ? "Global, model-level explanation (is_local_explanation = false)" : "Check: backend did not state the explanation scope"}</div>
+  <div class="grid g12">${ph("c7", panel("Top features", null, chips("fn", [["10", "Top 10"], ["20", "Top 20"], ["50", "Top 50"]], String(n)) + rankBars(fi.slice(0, n).map(([l, v]) => ({ l, v })))))}
+  ${ph("c5", panel("Cumulative importance", null, lineChart({ id: "cum", series: [{ n: "Cumulative share", c: CC.mag, pts: rows.map(r => [r.rank, r.cumulative]) }], x: [1, rows.length], y: [0, 1], xl: "Feature rank", yl: "Cumulative share of importance", area: 1, label: "Cumulative importance" })))}
+  ${ph("c12", panel("Feature ranking table", null, dtable("fi", [{ k: "rank", l: "Rank", num: 1 }, { k: "feature", l: "Feature" }, { k: "group", l: "Group" }, { k: "importance", l: "Importance", num: 1, f: v => (+v).toFixed(5) }, { k: "cumulative", l: "Cumulative", num: 1, f: pct }], rows)))}
+  ${ph("c12", panel("Interpretation notes and limitations", null, `<ul class="notes"><li>Values are <b>global, model-level</b> importances: how much each feature contributes to the model overall.</li><li>They do <b>not</b> explain any single prediction. SHAP, LIME or other local explanations are not provided.</li><li>Importance is not causal evidence: a high-ranking feature is not proof that it makes a package malicious.</li><li>Importances of correlated features can be shared or split between them.</li><li>${esc(x.note ?? "The method used is reported by the backend: " + (x.method ?? NP))}</li></ul>`))}</div>`;
+}));
+
+/* ================= PAGE: Single prediction ================= */
+const PS = { vals: {}, pkg: "", extra: [], result: null, busy: false, err: null, review: false, session: [] };
+function vp() { const missing = [], invalid = [], vec = {}; FEATURES.forEach(f => { const s = String(PS.vals[f] ?? "").trim(); if (!s) missing.push(f); else if (!NUM.test(s) || !Number.isFinite(Number(s))) invalid.push(f); else vec[f] = Number(s); }); return { missing, invalid, extra: PS.extra, vec, ok: FEATURES.length > 0 && !missing.length && !invalid.length && !PS.extra.length }; }
+const nm = (a, n = 5) => a.slice(0, n).map(esc).join(", ") + (a.length > n ? "\u2026" : "");
+const vrep = v => `<ul class="vl"><li class="${v.missing.length ? "bad" : "good"}">${v.missing.length ? `${v.missing.length} missing feature(s): ${nm(v.missing)}` : "All required features present"}</li><li class="${v.invalid.length ? "bad" : "good"}">${v.invalid.length ? `${v.invalid.length} non-numeric, NaN or Infinity value(s): ${nm(v.invalid)}` : "All values are finite numbers"}</li><li class="${v.extra.length ? "bad" : "good"}">${v.extra.length ? `${v.extra.length} unexpected feature(s): ${nm(v.extra)}` : "No unexpected features"}</li></ul>`;
+function updPred() { const v = vp(), n = FEATURES.filter(f => String(PS.vals[f] ?? "").trim() !== "").length; if ($("pcount")) $("pcount").textContent = `${n} / ${FEATURES.length} features entered`; if ($("pbar")) $("pbar").style.width = (n / (FEATURES.length || 1) * 100) + "%"; if ($("pval")) $("pval").innerHTML = vrep(v); if ($("bReview")) $("bReview").disabled = !v.ok; if ($("psub")) $("psub").disabled = !v.ok || PS.busy; if (!PS.review && $("prev")) $("prev").remove(); }
+pages.predict = () => {
+  if (!FEATURES.length) return `<div class="notice una"><strong>Feature schema not loaded.</strong><p>Load the backend model_metadata.json on System &amp; About. The editor needs the exact ordered ${EXPECTED} feature names; none are invented or zero-filled.</p></div>`;
+  const v = vp(), q = gs("fq", "").toLowerCase(), g = gs("fg", "all"), st = gs("fs", "all"), emp = f => String(PS.vals[f] ?? "").trim() === "";
+  const list = FEATURES.filter(f => (!q || f.toLowerCase().includes(q)) && (g === "all" || groupOf(f) === g) && (st === "all" || (st === "missing") === emp(f)));
+  const done = FEATURES.length - v.missing.length;
+  const res = PS.result;
+  return `<div class="grid g12">${ph("c5", panel("Input", null, `<label class="sm mu" for="pkgName">Package name (optional, label only)</label><input type="text" id="pkgName" value="${esc(PS.pkg)}" placeholder="e.g. my-package" autocomplete="off">
+    <div class="row"><button id="bJson">Import JSON</button><button id="bCsv1">Import single-row CSV</button>${cfg.demo ? '<button id="bDemoVec" title="Fills the form with synthetic demo numbers">Load demo vector</button>' : ""}<button id="bClear">Clear form</button></div>
+    <input type="file" id="jsonIn" accept=".json,application/json" hidden><input type="file" id="csv1In" accept=".csv,text/csv" hidden>
+    <p class="sm mu">JSON: an object of feature \u2192 number, or {"features": {\u2026}, "package_name": "\u2026"}. CSV: one header row and exactly one data row (optional <code>package</code> column). No feature is ever auto-filled.</p>${schemaDemo ? '<p class="sm" style="color:var(--wn)">Demo mode: feature names are synthetic (\u2026_demo_NNN), not the real 261 features.</p>' : ""}`))}
+  ${ph("c7", panel("Validation report", null, `<div class="sm mu" id="pcount">${done} / ${FEATURES.length} features entered</div><div class="bt" style="height:10px"><div class="bf" id="pbar" style="width:${done / FEATURES.length * 100}%"></div></div><div id="pval">${vrep(v)}</div>
+    <div class="row"><button class="pri" id="bReview"${v.ok ? "" : " disabled"}>Review before submission</button></div>
+    ${PS.review ? `<div class="notice" id="prev"><strong>Review</strong><p>${FEATURES.length} features \u00B7 package: ${esc(PS.pkg.trim() || "(none)")} \u00B7 first values: ${FEATURES.slice(0, 4).map(f => `${esc(f)}=${esc(PS.vals[f])}`).join(", ")}\u2026</p><button class="pri" id="psub"${v.ok && !PS.busy ? "" : " disabled"}>${PS.busy ? "Submitting\u2026" : "Confirm &amp; submit to prediction API"}</button></div>` : ""}
+    ${PS.err ? errBox(PS.err, "predict").replace(/<button[^>]*>Retry<\/button>/, "") : ""}`))}
+  ${ph("c12", panel("Feature editor (" + FEATURES.length + " features)", null, `<div class="row"><input type="search" id="s-fq" data-sel="fq" value="${esc(gs("fq", ""))}" placeholder="Search features\u2026" aria-label="Search features">${sel("fg", [["all", "All groups"], ...GROUPS.map(x => [x, x])], g, "Group")}${sel("fs", [["all", "All"], ["missing", "Missing only"], ["filled", "Filled only"]], st, "Status")}<span class="sm mu">${list.length} shown</span></div>
+    <div class="fgrid">${list.map(f => `<label class="fi"><span class="mono" title="${esc(f)}">${esc(f)}</span><input data-feat="${esc(f)}" inputmode="decimal" autocomplete="off" value="${esc(PS.vals[f] ?? "")}" class="${emp(f) ? "" : v.invalid.includes(f) ? "err" : "ok"}"></label>`).join("") || '<p class="mu">No features match.</p>'}</div>`))}
+  ${res ? ph("c6", panel("Prediction result", null, `<div class="res">${gauge(res.probability ?? 0)}<div>${labelPill(res.label)} <span class="mu sm">class ${res.prediction}</span>${kv([["Probability of malicious", esc(pctf(res.probability))], ["Model", esc(res.model ?? "\u2014")], ["Package", esc(res.package_name ?? "\u2014")], ["API warning", esc(res.warning ?? "\u2014")], ["Client timestamp (browser clock)", esc(res.ts.toLocaleString())]])}</div></div><div class="disc"><span class="i i-warn" aria-hidden="true"></span><strong>${WARN}</strong></div>`)) : ""}
+  ${PS.session.length ? ph(res ? "c6" : "c12", panel("Predictions in this session", null, bars(PS.session.map((s, i) => ({ l: `#${i + 1} ${s.pkg || "(no name)"}`, v: s.p, c: s.p >= .5 ? "linear-gradient(90deg,#D946EF,#F87171)" : "linear-gradient(90deg,#22D3A6,#A855F7)" })), pct) + '<p class="sm mu">P(malicious) of each prediction made since this page was loaded.</p>')) : ""}</div>`;
+};
+async function submitPredict() {
+  const v = vp(); if (!v.ok || PS.busy) return; PS.busy = true; PS.err = null; rv();
+  try { const r = await api.predict(v.vec, PS.pkg.trim()); PS.result = { ...r, ts: new Date() }; PS.session.push({ pkg: PS.pkg.trim(), p: r.probability ?? 0 }); toast("Prediction received", `${r.label}`, "success"); fetchKey("history"); }
+  catch (e) { PS.err = e instanceof ApiError ? e : new ApiError("network", String(e), PATHS.predict); toast("Prediction failed", PS.err.message, "error"); }
+  PS.busy = false; PS.review = false; rv();
+}
+function setVec(obj, pkg) {
+  const known = new Set(FEATURES); PS.extra = Object.keys(obj).filter(k => !known.has(k)); PS.vals = {};
+  FEATURES.forEach(f => { if (f in obj) PS.vals[f] = String(obj[f]); }); if (pkg !== undefined) PS.pkg = String(pkg ?? ""); PS.result = null; PS.review = false; rv();
+  toast("Input loaded", PS.extra.length ? `${PS.extra.length} unexpected feature(s) found; fix before submitting.` : "Check the validation report.", PS.extra.length ? "error" : "info");
+}
+
+/* ================= PAGE: Batch ================= */
+const BS = { file: null, header: [], rows: [], res: null, busy: false, err: null };
+function parseCSV(t) { t = t.replace(/^\uFEFF/, ""); const rows = []; let r = [], c = "", q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"') q = true; else if (ch === ",") { r.push(c); c = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; r.push(c); c = ""; if (r.length > 1 || r[0] !== "") rows.push(r); r = []; } else c += ch; } if (c !== "" || r.length) { r.push(c); rows.push(r); } return rows; }
+function bval() {
+  const h = BS.header, F = new Set(FEATURES), missingCols = FEATURES.filter(f => !h.includes(f)), extraCols = h.filter(c => c !== "package" && !F.has(c)), dup = h.filter((c, i) => h.indexOf(c) !== i), ragged = BS.rows.filter(r => r.length !== h.length).length, idx = FEATURES.map(f => h.indexOf(f)); let bad = 0, empty = 0; const ex = [];
+  BS.rows.forEach((r, ri) => idx.forEach((ci, k) => { if (ci < 0) return; const s = (r[ci] ?? "").trim(); if (!s) { empty++; if (ex.length < 8) ex.push(`row ${ri + 1}, ${FEATURES[k]}: empty`); } else if (!NUM.test(s) || !Number.isFinite(Number(s))) { bad++; if (ex.length < 8) ex.push(`row ${ri + 1}, ${FEATURES[k]}: "${s.slice(0, 20)}" (non-numeric / NaN / Infinity)`); } }));
+  return { missingCols, extraCols, dup, ragged, bad, empty, ex, ok: FEATURES.length > 0 && BS.rows.length > 0 && !missingCols.length && !extraCols.length && !dup.length && !ragged && !bad && !empty };
+}
+async function loadBatch(file) { if (!file) return; const text = await file.text(), p = parseCSV(text); BS.file = file; BS.header = (p[0] ?? []).map(s => s.trim()); BS.rows = p.slice(1); BS.res = null; BS.err = null; rv(); }
+pages.batch = () => {
+  if (!FEATURES.length) return `<div class="notice una"><strong>Feature schema not loaded.</strong><p>Load model_metadata.json on System &amp; About before validating a CSV.</p></div>`;
+  const has = !!BS.file, v = has ? bval() : null, res = BS.res;
+  return `<div class="grid g12">${ph("c5", panel("Upload", null, `<div id="drop" class="drop" tabindex="0" role="button" aria-label="Drop a CSV file here or press Enter to choose">Drag &amp; drop a CSV here<br><span class="sm mu">or</span><br><button id="bPick">Choose file</button></div><input type="file" id="batchIn" accept=".csv,text/csv" hidden>
+    <div class="row">${cfg.demo ? '<button id="bDemoCsv">Create demo CSV</button>' : ""}<button id="bTpl">Download CSV template</button><button id="bBClear"${has ? "" : " disabled"}>Clear</button></div>${has ? `<p class="sm">${esc(BS.file.name)} \u00B7 ${int(BS.rows.length)} rows \u00B7 ${int(BS.header.length)} columns</p>` : ""}`))}
+  ${ph("c7", panel("CSV requirements", null, `<ul class="notes"><li>Exactly ${FEATURES.length} feature columns with the exact names, plus an optional <code>package</code> column.</li><li>Every value must be a finite number: no blanks, NaN or Infinity.</li><li>Frontend checks here run in your browser and are separate from the backend's own validation. The existing backend requires all 261 columns and is not documented to reject Infinity, so this page rejects it before upload.</li></ul>${schemaDemo ? '<p class="sm" style="color:var(--wn)">Demo mode: columns are the synthetic demo feature names.</p>' : ""}`))}
+  ${has ? ph("c7", panel("Frontend validation", null, `<ul class="vl"><li class="${v.missingCols.length ? "bad" : "good"}">${v.missingCols.length ? `${v.missingCols.length} required column(s) missing: ${nm(v.missingCols)}` : "All required columns present"}</li><li class="${v.extraCols.length ? "bad" : "good"}">${v.extraCols.length ? `${v.extraCols.length} unexpected column(s): ${nm(v.extraCols)}` : "No unexpected columns"}</li><li class="${v.dup.length || v.ragged ? "bad" : "good"}">${v.dup.length ? `Duplicate column names: ${nm(v.dup)}. ` : ""}${v.ragged ? `${v.ragged} row(s) with the wrong number of cells.` : v.dup.length ? "" : "Header and row shapes are consistent"}</li><li class="${v.bad || v.empty ? "bad" : "good"}">${v.bad || v.empty ? `${v.bad} invalid and ${v.empty} empty numeric cell(s)` : "All numeric cells are finite"}</li></ul>${v.ex.length ? `<pre class="mono sm scroll">${v.ex.map(esc).join("\n")}</pre>` : ""}
+    <div class="row"><button class="pri" id="bRun"${v.ok && !BS.busy ? "" : " disabled"}>${BS.busy ? "Processing\u2026" : "Run batch prediction"}</button>${!v.ok ? '<span class="sm mu">Fix the issues above to enable.</span>' : ""}</div>${BS.err ? errBox(BS.err, "batch").replace(/<button[^>]*>Retry<\/button>/, "") : ""}`)) + ph("c5", panel("Preview (first 5 rows, first 6 columns)", null, `<div class="scroll"><table><thead><tr>${BS.header.slice(0, 6).map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${BS.rows.slice(0, 5).map(r => `<tr>${r.slice(0, 6).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`)) : ""}
+  ${res ? ph("c4", panel("Batch class distribution", null, countBars(res.reduce((a, r) => (a[r.label] = (a[r.label] || 0) + 1, a), {})))) + ph("c8", panel("P(malicious) distribution", null, probHist(res.map(r => r.probability), "bp", "Batch probability histogram"))) + ph("c12", panel("Results", null, dtable("batch", [{ k: "row", l: "Row", num: 1 }, { k: "package", l: "Package" }, { k: "label", l: "Label", h: labelPill }, { k: "probability", l: "P(malicious)", num: 1, f: pct }, { k: "prediction", l: "Class", num: 1 }], res, { filter: r => gs("bl", "all") === "all" || r.label === gs("bl", "all") }).replace('<div class="row"><input', `<div class="row">${chips("bl", [["all", "All"], ["Malicious", "Malicious"], ["Presumed Benign", "Presumed Benign"]], gs("bl", "all"))}</div><div class="row"><input`) + `<div class="disc"><span class="i i-warn" aria-hidden="true"></span><strong>${WARN}</strong></div>`)) : ""}</div>`;
+};
+async function runBatch() {
+  const v = bval(); if (!v.ok || BS.busy) return; BS.busy = true; BS.err = null; rv(); const h = BS.header, pi = h.indexOf("package"), idx = FEATURES.map(f => h.indexOf(f));
+  try { BS.res = await api.batch(BS.file, BS.rows.map((r, i) => ({ package: pi >= 0 ? r[pi] : "row " + (i + 1), vals: idx.map(k => Number(r[k])) }))); toast("Batch complete", `${BS.res.length} rows classified`, "success"); }
+  catch (e) { BS.err = e instanceof ApiError ? e : new ApiError("network", String(e), PATHS.batch); toast("Batch failed", BS.err.message, "error"); }
+  BS.busy = false; rv();
+}
+
+/* ================= PAGE: History ================= */
+pages.history = () => panel("Prediction history", "live", stateView("history", d => {
+  const all = histList(d), lab = gs("hl", "all"), rg = gs("hr", "all"), mn = +gs("hm", 0) / 100, now = Date.now(), win = { "24h": 864e5, "7d": 6048e5 }[rg];
+  const rows = all.filter(r => (lab === "all" || r.label === lab) && (!win || now - Date.parse(r.timestamp) <= win) && (!Number.isFinite(r.probability) || r.probability >= mn)).map(r => ({ ...r, time: r.timestamp ? new Date(r.timestamp).toLocaleString() : "\u2014" }));
+  const mal = rows.filter(r => /malic/i.test(r.label)).length, byDay = {}; rows.forEach(r => { const k = (r.timestamp || "").slice(0, 10) || "unknown"; (byDay[k] ??= [0, 0])[/malic/i.test(r.label) ? 1 : 0]++; }); const days = Object.keys(byDay).sort().slice(-10);
+  const pts = rows.slice().sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)).map(r => r.probability).filter(Number.isFinite).slice(-60);
+  return `<div class="grid gk"><div class="kpi"><div class="mu">Returned records (after filters)</div><span class="v">${int(rows.length)}</span><div class="kpi-hint">of ${int(all.length)} returned by the API (not a lifetime total)</div></div><div class="kpi"><div class="mu">Malicious (within shown)</div><span class="v" style="color:var(--dg)">${int(mal)}</span></div><div class="kpi"><div class="mu">Presumed Benign (within shown)</div><span class="v" style="color:var(--ok)">${int(rows.length - mal)}</span></div></div>
+  <div class="row">${chips("hl", [["all", "All labels"], ["Malicious", "Malicious"], ["Presumed Benign", "Presumed Benign"]], lab)}${chips("hr", [["all", "All time"], ["7d", "Last 7 days"], ["24h", "Last 24 h"]], rg)}<label class="sm mu">Min P(malicious): <b>${Math.round(mn * 100)}%</b> <input type="range" id="s-hm" data-sel="hm" min="0" max="100" value="${Math.round(mn * 100)}" aria-label="Minimum probability"></label></div>
+  <div class="grid g12">${ph("c8", panel("Probability trend (latest records)", null, pts.length > 1 ? areaBlock(pts) : '<div class="notice"><p>Need at least two records with a probability.</p></div>'))}${ph("c4", panel("Prediction distribution", null, countBars({ Malicious: mal, "Presumed Benign": rows.length - mal })))}
+  ${ph("c6", panel("Predictions per day", null, days.length ? bandBars(days, [{ n: "Presumed Benign", c: CC.ben, vals: days.map(k => byDay[k][0]) }, { n: "Malicious", c: CC.mal, vals: days.map(k => byDay[k][1]) }], "hd", "Predictions", "Predictions per day") : na()))}${ph("c6", panel("P(malicious) histogram", null, probHist(rows.map(r => r.probability), "hh", "History probability histogram")))}</div>
+  ${dtable("hist", [{ k: "id", l: "ID", num: 1 }, { k: "time", l: "Time" }, { k: "package_name", l: "Package" }, { k: "label", l: "Label", h: labelPill }, { k: "probability", l: "P(malicious)", num: 1, f: pct }, { k: "model", l: "Model" }], rows, { row: 1 })}<p class="sm mu">Click a row for details. The API returns at most 500 records.</p>`;
+}, d => histList(d).length === 0, "No predictions have been stored yet."));
+function openDrawer(r) { const el = $("drawer"); el.hidden = false; el.innerHTML = `<div class="dh"><strong>Prediction #${esc(r.id ?? "\u2014")}</strong><button id="dClose" aria-label="Close details"><span class="i i-close" aria-hidden="true"></span></button></div>${labelPill(r.label)}${kv([["Time", esc(r.time ?? r.timestamp ?? "\u2014")], ["Package", esc(r.package_name ?? "\u2014")], ["Class", esc(r.prediction)], ["P(malicious)", esc(pctf(r.probability))], ["Model", esc(r.model ?? "\u2014")]])}<p class="sm mu">Raw API record</p><pre class="mono sm scroll">${esc(JSON.stringify(r.raw, null, 2))}</pre>`; $("dClose").focus(); }
+
+/* ================= PAGE: Reports ================= */
+function reportRows() {
+  const out = [], d = entry("dataset").data, m = entry("metrics").data; if (d) [["rows", d.rows ?? d.row_count], ["feature_count", d.feature_count], ["ecosystem", d.ecosystem]].forEach(([k, v]) => v !== undefined && out.push(["dataset", k, v]));
+  if (d?.label_counts) Object.entries(d.label_counts).forEach(([k, v]) => out.push(["label_counts", k, v])); if (d?.split_counts) Object.entries(d.split_counts).forEach(([k, v]) => out.push(["split_counts", k, v]));
+  if (m) { out.push(["model", "selected_model", m.selected_model ?? ""]); const t = testObj(m); if (t) Object.entries(t).forEach(([k, v]) => Number.isFinite(v) && out.push(["independent_test", k, v])); if (isObj(m.validation)) Object.entries(m.validation).forEach(([n, r]) => Object.entries(r).forEach(([k, v]) => Number.isFinite(v) && out.push(["validation:" + n, k, v]))); }
+  return out;
+}
+pages.reports = () => {
+  const t = new Date().toLocaleString();
+  return `<div class="row noprint"><button class="pri" id="rptCsv"><span class="i i-download" aria-hidden="true"></span> Download model metrics CSV</button><button id="rptPrint"><span class="i i-print" aria-hidden="true"></span> Print report</button><span class="sm mu">PDF export is not available: use Print and choose \u201CSave as PDF\u201D in your browser if you need one.</span></div>
+  <div class="panel"><h2>SupplyChain Sentinel \u00B7 Evaluation report</h2><p class="sm mu">Generated ${esc(t)} in the browser from the data currently loaded${cfg.demo ? ". <b>DEMO DATA: not real model results.</b>" : "."} Metrics are historical independent-test and validation results, not live measurements.</p></div>
+  <div class="grid g12">${ph("c6", panel("Dataset summary", "live", stateView("dataset", d => kv([["Name", esc(show(d.dataset_name ?? d.name).t)], ["Samples", esc(show(d.rows ?? d.row_count, int).t)], ["Features", esc(show(d.feature_count, int).t)], ["Ecosystem", esc(show(d.ecosystem).t)], ["Source / citation", esc(show(deepFind(d, ["citation"])).t)], ["License", esc(show(deepFind(d, ["license"])).t)]]) + countBars(d.label_counts))))}
+  ${ph("c6", panel("Model metrics (independent test)", "hist", stateView("metrics", m => { const t = testObj(m); return t ? simpleTable(["Metric", "Value"], [["Accuracy", "accuracy"], ["Malicious precision", "precision_malicious"], ["Malicious recall", "recall_malicious"], ["Malicious F1", "f1_malicious"], ["Macro-F1", "macro_f1"], ["Weighted-F1", "weighted_f1"], ["ROC-AUC", "roc_auc"], ["PR-AUC", "pr_auc"]].map(([l, k]) => [l, esc(show(mv(t, [k]), dec).t)])) : na("No independent test metrics."); })))}
+  ${ph("c6", panel("Confusion matrix", "hist", stateView("visualizations", v => { const m = toMatrix(deepFind(v, ["test_confusion_matrix", "confusion_matrix"])); return m ? cmHeat(m) : na(); })))}
+  ${ph("c6", panel("Classification report and hyperparameters", "hist", stateView("metrics", m => { const rep = testObj(m) && deepFind(testObj(m), ["classification_report"]), rows = isObj(rep) ? Object.entries(rep).filter(([, v]) => isObj(v)) : []; return (rows.length ? simpleTable(["Class", "Precision", "Recall", "F1", "Support"], rows.map(([k, v]) => [esc(clsName(k)), pctf(v.precision), pctf(v.recall), pctf(v["f1-score"] ?? v.f1), v.support ?? "\u2014"])) : na()) + `<pre class="mono sm scroll">${esc(JSON.stringify(m.hyperparameters ?? NP, null, 2))}</pre>`; })))}
+  ${ph("c12", panel("Backend report summary (/api/v1/reports/summary)", "live", stateView("reportSummary", r => gkv(r))))}
+  ${ph("c12", panel("Scope and limitations", null, `<ul class="notes"><li>${esc(SCOPE)}</li><li><b>${esc(WARN)}</b></li><li>False negatives exist: some malicious packages are predicted Presumed Benign (see the confusion matrix).</li><li>Feature importance is global, not a local explanation.</li></ul>`))}</div>`;
+};
+async function downloadReport() {
+  if (cfg.demo) { const r = reportRows(); if (!r.length) return toast("Nothing to export", "No metrics are loaded yet.", "error"); return dl("model_metrics.csv", toCSV([{ k: 0, l: "section" }, { k: 1, l: "metric" }, { k: 2, l: "value" }], r.map(a => ({ 0: a[0], 1: a[1], 2: a[2] })))); }
+  try { const res = await fetch(cfg.base + PATHS.report); if (!res.ok) throw new Error(res.status === 404 ? NP + "." : "HTTP " + res.status); saveBlob(await res.blob(), "model.csv"); toast("Report downloaded", "model.csv", "success"); } catch (e) { toast("Download failed", e.message, "error"); }
+}
+
+/* ================= System extras ================= */
+const sysBase = pages.system;
+pages.system = () => sysBase() + `<div class="grid g12">${ph("c4", panel("Data source", null, `<p class="sm">Current: <b>${cfg.demo ? "Demo data (synthetic, no backend contacted)" : "Live API"}</b></p><div class="row"><button class="chip${cfg.demo ? " on" : ""}" data-act="mode:demo" aria-pressed="${cfg.demo}">Demo data</button><button class="chip${cfg.demo ? "" : " on"}" data-act="mode:live" aria-pressed="${!cfg.demo}">Live API</button></div>${cfg.demo ? `<label class="sm"><input type="checkbox" id="failTog"${cfg.fail ? " checked" : ""}> Simulate backend failure (tests error / stale states)</label>` : ""}<p class="sm mu">Demo values are generated by the DEMO layer in this file. Live mode calls the endpoints listed here.</p>`))}
+  ${ph("c8", panel("API endpoints", null, simpleTable(["Key", "Path", "Status", "Updated", ""], [...Object.keys(PATHS).map(k => { const e = cache[k], on = k in validators; return [k, `<code>${esc(PATHS[k])}</code>`, on ? esc(e?.status ?? "not requested") : "on demand", on ? fmtTime(e?.updated) : "\u2014", on ? `<button class="btn sm" data-retry="${k}">Test</button>` : ""]; })])))}
+  ${ph("c12", panel("Feature schema cross-check", null, (() => { const sc = schemaCheck(); return `<p><span class="pill ${sc[0]}">${esc(sc[1])}</span></p><p class="sm mu">Compares the model_metadata.json schema loaded here with the names from /api/v1/features. The schema file is never overwritten by the backend list.</p>`; })()))}
+  ${ph("c12", panel("EDA endpoint status", "live", stateView("eda", E => E._parts ? simpleTable(["Endpoint", "Result"], Object.entries(E._parts).map(([k, v]) => ["<code>" + esc(EDA_PATHS[k]) + "</code>", v.ok ? "usable data" : esc(v.error)])) : '<div class="notice"><p>No per-endpoint status (demo data).</p></div>')))}
+  ${ph("c12", panel("Architecture", null, `<ul class="notes"><li><b>Browser (this file):</b> rendering only, with embedded CSS and JavaScript and inline SVG charts.</li><li><b>Data layer:</b> <code>PATHS</code>, <code>request()</code>, <code>validators</code>, the <code>cache</code> store, and the <code>api</code> facade for predictions. Switchable between the DEMO layer and the real backend.</li><li><b>Backend (FastAPI):</b> dataset, metrics, explain, predict, batch, history and report endpoints. The detailed EDA, features, quality, curves, cross-validation and report-summary endpoints are consumed through tolerant adapters that report unrecognized shapes instead of guessing.</li><li><b>Scope:</b> metadata-based npm package classification with ${EXPECTED} features. It does not scan live npm, install packages, or execute code.</li></ul>`))}</div>`;
+
+/* ================= Interaction wiring ================= */
+function rv() { const a = document.activeElement, id = a && a.id, s = a && a.selectionStart; renderView(); if (id) { const n = $(id); if (n) { n.focus(); try { if (s != null) n.setSelectionRange(s, s); } catch (e) { } } } }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button,[data-row]"); if (!b) return; const d = b.dataset, id = b.id;
+  if (d.tab) { const [i, k] = d.tab.split(":"); ui.tab[i] = k; rv(); }
+  else if (d.chip) { const [i, k] = d.chip.split(/:(.*)/s); ui.sel[i] = k; rv(); }
+  else if (d.leg) { ui.hid[d.leg] = !ui.hid[d.leg]; rv(); }
+  else if (d.sort) { const [i, k] = d.sort.split(":"), t = TS[i]; t.dir = t.sort === k ? -t.dir : 1; t.sort = k; rv(); }
+  else if (d.pg) { const [i, n] = d.pg.split(":"); TS[i].page += +n; rv(); }
+  else if (d.csv) { const t = TS[d.csv]; dl(d.csv + ".csv", toCSV(t.cols, t.filtered)); }
+  else if (d.row) { const [i, n] = d.row.split(":"); openDrawer(TS[i].filtered[+n]); }
+  else if (d.act) { const [, m] = d.act.split(":"); cfg.demo = m === "demo"; store("scs.demo", cfg.demo ? "1" : "0"); applyMode(); PS.vals = {}; PS.result = null; BS.file = null; BS.res = null; Object.keys(cache).forEach(k => delete cache[k]); lastSig = ""; startData(); rv(); toast("Data source", cfg.demo ? "Demo data (synthetic)" : "Live API", "info"); }
+  else if (id === "dClose") { $("drawer").hidden = true; }
+  else if (id === "bJson") $("jsonIn").click(); else if (id === "bCsv1") $("csv1In").click();
+  else if (id === "bClear") { PS.vals = {}; PS.pkg = ""; PS.extra = []; PS.result = null; PS.review = false; PS.err = null; rv(); }
+  else if (id === "bDemoVec") { const r = rng(Date.now() % 9973), o = {}; FEATURES.forEach(f => o[f] = +(.2 * Math.exp(.6 * (r() - .5) * 3)).toFixed(4)); setVec(o, "demo-vector"); }
+  else if (id === "bReview") { PS.review = true; rv(); } else if (id === "psub") submitPredict();
+  else if (id === "bPick") $("batchIn").click(); else if (id === "bBClear") { BS.file = null; BS.res = null; BS.err = null; rv(); }
+  else if (id === "bTpl") dl("batch_template.csv", ["package", ...FEATURES].map(csvCell).join(",") + "\n");
+  else if (id === "bDemoCsv") { const r = rng(5), lines = [["package", ...FEATURES].join(",")]; for (let i = 0; i < 24; i++) { const sc = i % 2 ? 3 : .15; lines.push([`demo-pkg-${i + 1}`, ...FEATURES.map(() => (sc * Math.exp(.6 * (r() - .5) * 2)).toFixed(4))].join(",")); } loadBatch(new File([lines.join("\n")], "demo_batch.csv", { type: "text/csv" })); }
+  else if (id === "bRun") runBatch();
+  else if (id === "rptCsv") downloadReport(); else if (id === "rptPrint") window.print();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("drawer").hidden = true; if (e.key === "Enter" && e.target.matches("[data-row]")) e.target.click(); if (e.key === "Enter" && e.target.id === "drop") $("batchIn").click(); });
+function onField(e) {
+  const t = e.target, d = t.dataset;
+  if (d.q) { TS[d.q].q = t.value; TS[d.q].page = 0; rv(); }
+  else if (d.sel !== undefined) { ui.sel[d.sel] = t.value; rv(); }
+  else if (d.size) { TS[d.size].size = +t.value; TS[d.size].page = 0; rv(); }
+  else if (d.feat !== undefined && e.type === "input") { PS.vals[d.feat] = t.value; const v = String(t.value).trim(); t.className = !v ? "" : NUM.test(v) && Number.isFinite(Number(v)) ? "ok" : "err"; PS.review = false; updPred(); }
+  else if (t.id === "pkgName") PS.pkg = t.value;
+  else if (t.id === "failTog" && e.type === "change") { cfg.fail = t.checked; toast("Simulated failure " + (cfg.fail ? "on" : "off"), "Press Refresh to see the effect.", "info"); }
+}
+document.addEventListener("input", onField); document.addEventListener("change", onField);
+document.addEventListener("change", async e => {
+  const t = e.target, f = t.files && t.files[0]; if (!f) return;
+  try {
+    if (t.id === "jsonIn") { const o = JSON.parse(await f.text()); if (!isObj(o)) throw new Error("JSON must be an object."); setVec(isObj(o.features) ? o.features : o, o.package_name ?? o.package); }
+    else if (t.id === "csv1In") { const p = parseCSV(await f.text()); if (p.length !== 2) throw new Error(`Expected one header row and exactly one data row, found ${Math.max(0, p.length - 1)} data rows.`); const o = {}; p[0].forEach((h, i) => { h = h.trim(); if (h !== "package") o[h] = p[1][i] ?? ""; }); const pi = p[0].map(s => s.trim()).indexOf("package"); setVec(o, pi >= 0 ? p[1][pi] : undefined); }
+    else if (t.id === "batchIn") await loadBatch(f);
+  } catch (err) { toast("Import failed", err.message, "error"); } t.value = "";
+});
+document.addEventListener("dragover", e => { if (e.target.closest("#drop")) { e.preventDefault(); $("drop").classList.add("over"); } });
+document.addEventListener("dragleave", e => { if (e.target.closest("#drop")) $("drop")?.classList.remove("over"); });
+document.addEventListener("drop", e => { if (e.target.closest("#drop")) { e.preventDefault(); loadBatch(e.dataTransfer.files[0]); } });
+
+/* ===== Shell rendering ===== */
+function renderSide() {
+  const r = route(); let html = '<div class="brand"><span class="i i-brand" aria-hidden="true"></span><span class="lbl">SupplyChain Sentinel</span></div><nav class="nav">';
+  for (const g of ["Analyze", "Evaluate", "Predict", "Operate"]) {
+    html += `<div class="grp">${g}</div>` + ROUTES.filter(x => x[3] === g).map(x => `<a href="#/${x[0]}" class="${x[0] === r[0] ? "on" : ""}" ${x[0] === r[0] ? 'aria-current="page"' : ""} title="${esc(x[1])}"><span class="i i-${x[0]}" aria-hidden="true"></span><span class="lbl">${esc(x[1])}</span></a>`).join("");
+  }
+  html += `</nav><span class="sp"></span><div class="disc"><span class="i i-warn" aria-hidden="true"></span><strong>${WARN}</strong></div><button id="collapse" aria-label="Toggle sidebar width"><span class="i i-collapse" aria-hidden="true"></span></button>`;
+  $("side").innerHTML = html;
+}
+const hb = (o, ks) => { for (const k of ks) if (o && typeof o[k] === "boolean") return o[k]; };
+function sysStatus() {
+  if (cfg.demo) return { mode: ["wn", "Mode: Demo", "Synthetic data generated in this browser. Not real model results."], backend: ["wn", "Backend: not contacted", "Demo mode makes no network requests."], model: ["wn", "Model: demo data, not loaded", "No trained model is loaded in demo mode."], dataset: ["wn", "Dataset: demo sample, not loaded", "No real dataset is loaded in demo mode."] };
+  const l = entry("liveness"), h = entry("health"), d = entry("dataset"), m = entry("metrics"), hd = h.data ?? {};
+  const reach = [l, h].some(x => x.data !== undefined), stale = [l, h].some(x => x.status === "stale"), chk = [l, h].every(x => x.status === "idle" || x.status === "loading");
+  const mf = hb(hd, ["model_loaded", "model_available", "model_ready"]), df = hb(hd, ["dataset_available", "dataset_loaded", "dataset_ready"]);
+  const mOk = m.data !== undefined && m.data.selected_model != null, dOk = d.data !== undefined && (d.data.rows ?? d.data.row_count) != null;
+  const bad = e => e.status === "error" || e.status === "unavailable";
+  return { mode: ["ok", "Mode: Live API", "Requests go to " + (cfg.base || "the same origin")],
+    backend: chk ? ["", "Backend: checking", ""] : !reach ? ["dg", "Backend: unreachable", "Neither /health nor /api/v1/health answered."] : stale ? ["wn", "Backend: stale", "The latest health check failed; showing the last good result."] : ["ok", "Backend: reachable", "Health endpoint answered."],
+    model: mf === true ? ["ok", "Model: loaded", "Verified by the health check."] : mf === false ? (mOk ? ["wn", "Model: conflicting signals", "Health says not loaded, but model metrics were returned."] : ["dg", "Model: not loaded", "Reported by the health check."]) : mOk ? ["wn", "Model: metrics received, load not verified", "The health endpoint does not report model status."] : bad(m) ? ["dg", "Model: metrics unavailable", ""] : ["", "Model: checking", ""],
+    dataset: df === true ? ["ok", "Dataset: available", "Verified by the health check."] : df === false ? (dOk ? ["wn", "Dataset: conflicting signals", "Health says unavailable, but dataset metadata was returned."] : ["dg", "Dataset: unavailable", "Reported by the health check."]) : dOk ? ["wn", "Dataset: metadata received, load not verified", "The health endpoint does not report dataset status."] : bad(d) ? ["dg", "Dataset: unavailable", ""] : ["", "Dataset: checking", ""] };
+}
+const statusPill = ([t, x, title], c = "") => `<span class="pill ${t} ${c}" title="${esc(title || "")}">${esc(x)}</span>`;
+const statusPills = () => { const s = sysStatus(); return statusPill(s.mode) + statusPill(s.backend) + statusPill(s.model) + statusPill(s.dataset); };
+function renderStatus() { const s = sysStatus(); $("status").innerHTML = statusPill(s.mode) + statusPill(s.backend) + statusPill(s.model, "hsm") + statusPill(s.dataset, "hsm"); }
+function renderView() {
+  const r = route();
+  $("crumbs").innerHTML = `SupplyChain Sentinel / ${esc(r[3])} / <b aria-current="page">${esc(r[1])}</b>`;
+  document.title = r[2] + " \u00B7 SupplyChain Sentinel";
+  $("demoBar").innerHTML = cfg.demo ? "<b>DEMO MODE</b>: every chart and table uses synthetic sample data generated in this browser. These are not real model results. Switch to Live API on System &amp; About." : "";
+  $("view").innerHTML = pages[r[0]] ? header(r) + pages[r[0]]() : header(r) + `<div class="notice una" role="status"><strong>${esc(r[2])} is unavailable.</strong></div>`;
+}
+let lastSig = "";
+function paint() { renderStatus(); const sig = JSON.stringify(Object.keys(cache).map(k => [k, cache[k].status, cache[k].updated, cache[k].fetching])) + location.hash; if (sig !== lastSig) { lastSig = sig; renderSide(); renderView(); } }
+subs.add(paint);
+
+/* ===== Events ===== */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.retry) fetchKey(t.dataset.retry);
+  else if (t.id === "collapse") $("shell").classList.toggle("col");
+  else if (t.id === "menu") $("side").classList.add("open");
+  else if (t.id === "ovRefresh") refreshAll(["health", "dataset", "metrics", "visualizations", "explain", "history"]);
+  else if (t.id === "refresh") { refreshAll(Object.keys(PATHS).filter(k => k in validators)); toast("Refreshing", "Requesting current data from the backend."); }
+  else if (t.id === "saveBase") { cfg.base = $("base").value.trim().replace(/\/$/, ""); store("scs.base", cfg.base); Object.keys(cache).forEach(k => delete cache[k]); startData(); toast("API base saved", cfg.base || "same origin", "success"); }
+  if (t.closest("a")) $("side").classList.remove("open");
+});
+document.addEventListener("click", e => { if (e.target.closest(".nav a")) $("side").classList.remove("open"); });
+document.addEventListener("change", e => {
+  if (e.target.id !== "metaFile") return;
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { const v = setSchema(JSON.parse(rd.result)); v.ok ? toast("Feature schema loaded", FEATURES.length + " features, original order preserved.", "success") : toast("Schema rejected", v.problems.join(" "), "error"); }
+    catch (err) { schemaProblems = ["File is not valid JSON."]; toast("Schema rejected", "File is not valid JSON.", "error"); }
+    lastSig = ""; paint();
+  };
+  rd.readAsText(f);
+});
+window.addEventListener("hashchange", () => { $("drawer").hidden = true; lastSig = ""; ensureRouteData(); paint(); });
+
+/* ===== Data lifecycle: initial load + polling (health ~20s, history ~30s; predictions never polled) ===== */
+let timers = [];
+function ensureRouteData() { (pageNeeds[route()[0]] ?? []).forEach(k => { if (entry(k).status === "idle") fetchKey(k); }); }
+function startData() {
+  timers.forEach(clearInterval); timers = [];
+  fetchKey("liveness"); fetchKey("health"); ensureRouteData();
+  timers.push(setInterval(() => { if ($("auto").checked && !document.hidden) { fetchKey("liveness"); fetchKey("health"); } }, cfg.healthMs));
+  timers.push(setInterval(() => { if ($("auto").checked && !document.hidden && cache.history) fetchKey("history", { params: { limit: 100 } }); }, cfg.historyMs));
+}
+renderSide(); renderStatus(); renderView(); startData();
+</script>
+</body>
+</html>

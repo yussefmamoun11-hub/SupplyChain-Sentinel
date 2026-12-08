@@ -1,0 +1,12 @@
+﻿[
+    {
+        "Path":  "D:\\SupplyChain\\data\\raw\\dataset_versions_point_in_time.csv",
+        "Algorithm":  "SHA256",
+        "Hash":  "7E84B7008E4D15C2402361C2DB565EABA32EF2D42586471D66D62D600E0D9356"
+    },
+    {
+        "Path":  "D:\\SupplyChain\\data\\raw\\partition_assignment.csv",
+        "Algorithm":  "SHA256",
+        "Hash":  "03478D0AD780E3EEAC394D10556FA08F89B68ED5CDF440FD79B1B5B45CF830D9"
+    }
+]

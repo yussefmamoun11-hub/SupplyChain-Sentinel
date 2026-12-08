@@ -1,0 +1,1954 @@
+{
+  "project": "SupplyChain Sentinel",
+  "contract_version": "1.0.0",
+  "api_title": "SupplyChain Sentinel API",
+  "api_version": "1.0.0",
+  "base_url": "CONFIGURE_VIA_ENVIRONMENT",
+  "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "SupplyChain Sentinel API",
+      "description": "Evidence-aware NPM package metadata risk classification. Presumed Benign is not a safety guarantee.",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/api/v1/health": {
+        "get": {
+          "summary": "Health",
+          "operationId": "health_api_v1_health_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/health": {
+        "get": {
+          "summary": "Health",
+          "operationId": "health_health_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/dataset": {
+        "get": {
+          "summary": "Dataset Info",
+          "operationId": "dataset_info_api_v1_dataset_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/metrics": {
+        "get": {
+          "summary": "Model Metrics",
+          "operationId": "model_metrics_api_v1_metrics_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/visualizations": {
+        "get": {
+          "summary": "Visualization Data",
+          "operationId": "visualization_data_api_v1_visualizations_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/explain": {
+        "get": {
+          "summary": "Explain Model",
+          "operationId": "explain_model_api_v1_explain_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/predict": {
+        "post": {
+          "summary": "Predict",
+          "operationId": "predict_api_v1_predict_post",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionRequest"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/predict/batch": {
+        "post": {
+          "summary": "Predict Batch",
+          "operationId": "predict_batch_api_v1_predict_batch_post",
+          "requestBody": {
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/Body_predict_batch_api_v1_predict_batch_post"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/history": {
+        "get": {
+          "summary": "Prediction History",
+          "operationId": "prediction_history_api_v1_history_get",
+          "parameters": [
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "default": 100,
+                "title": "Limit"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/reports/model.csv": {
+        "get": {
+          "summary": "Download Model Report",
+          "operationId": "download_model_report_api_v1_reports_model_csv_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/features": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Feature Catalog",
+          "operationId": "feature_catalog_api_v1_features_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 261,
+                "minimum": 1,
+                "default": 50,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Search"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/dataset/records": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Dataset Records",
+          "operationId": "dataset_records_api_v1_dataset_records_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 1,
+                "default": 25,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Search"
+              }
+            },
+            {
+              "name": "split",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Split"
+              }
+            },
+            {
+              "name": "label",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Label"
+              }
+            },
+            {
+              "name": "include_features",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "boolean",
+                "default": false,
+                "title": "Include Features"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/dataset/quality": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Dataset Quality",
+          "operationId": "dataset_quality_api_v1_dataset_quality_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/summary": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Summary",
+          "operationId": "eda_summary_api_v1_eda_summary_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/feature-statistics": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Feature Statistics",
+          "operationId": "eda_feature_statistics_api_v1_eda_feature_statistics_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 261,
+                "minimum": 1,
+                "default": 50,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Search"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/feature-comparison": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Feature Comparison",
+          "operationId": "eda_feature_comparison_api_v1_eda_feature_comparison_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 261,
+                "minimum": 1,
+                "default": 50,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Search"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/pca": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Pca",
+          "operationId": "eda_pca_api_v1_eda_pca_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1,
+                "default": 100,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "split",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Split"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/clusters": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Clusters",
+          "operationId": "eda_clusters_api_v1_eda_clusters_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1,
+                "default": 100,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "split",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Split"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/kmeans-model-selection": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Kmeans Model Selection",
+          "operationId": "kmeans_model_selection_api_v1_eda_kmeans_model_selection_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/figures": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Figures",
+          "operationId": "eda_figures_api_v1_eda_figures_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/eda/figures/{filename}": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Eda Figure File",
+          "operationId": "eda_figure_file_api_v1_eda_figures__filename__get",
+          "parameters": [
+            {
+              "name": "filename",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Filename"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/metrics/curves": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Evaluation Curves",
+          "operationId": "evaluation_curves_api_v1_metrics_curves_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/models/cross-validation": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Grouped Cross Validation",
+          "operationId": "grouped_cross_validation_api_v1_models_cross_validation_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/history/query": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Query Prediction History",
+          "operationId": "query_prediction_history_api_v1_history_query_get",
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "title": "Page"
+              }
+            },
+            {
+              "name": "page_size",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 1,
+                "default": 25,
+                "title": "Page Size"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Search"
+              }
+            },
+            {
+              "name": "label",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Label"
+              }
+            },
+            {
+              "name": "date_from",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Date From"
+              }
+            },
+            {
+              "name": "date_to",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Date To"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/reports/summary": {
+        "get": {
+          "tags": [
+            "Project Data & Analytics"
+          ],
+          "summary": "Report Summary",
+          "operationId": "report_summary_api_v1_reports_summary_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Body_predict_batch_api_v1_predict_batch_post": {
+          "properties": {
+            "file": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream",
+              "title": "File"
+            }
+          },
+          "type": "object",
+          "required": [
+            "file"
+          ],
+          "title": "Body_predict_batch_api_v1_predict_batch_post"
+        },
+        "HTTPValidationError": {
+          "properties": {
+            "detail": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationError"
+              },
+              "type": "array",
+              "title": "Detail"
+            }
+          },
+          "type": "object",
+          "title": "HTTPValidationError"
+        },
+        "PredictionRequest": {
+          "properties": {
+            "package_name": {
+              "type": "string",
+              "maxLength": 256,
+              "title": "Package Name",
+              "default": "unnamed-package"
+            },
+            "features": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object",
+              "title": "Features"
+            }
+          },
+          "type": "object",
+          "required": [
+            "features"
+          ],
+          "title": "PredictionRequest"
+        },
+        "ValidationError": {
+          "properties": {
+            "loc": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "array",
+              "title": "Location"
+            },
+            "msg": {
+              "type": "string",
+              "title": "Message"
+            },
+            "type": {
+              "type": "string",
+              "title": "Error Type"
+            },
+            "input": {
+              "title": "Input"
+            },
+            "ctx": {
+              "type": "object",
+              "title": "Context"
+            }
+          },
+          "type": "object",
+          "required": [
+            "loc",
+            "msg",
+            "type"
+          ],
+          "title": "ValidationError"
+        }
+      }
+    }
+  },
+  "model": {
+    "name": "RandomForest",
+    "feature_count": 261,
+    "features_in_exact_required_order": [
+      "vman_name_len",
+      "vman_name_ent",
+      "vman_version_len",
+      "vman_version_ent",
+      "vman_description_len",
+      "vman_description_ent",
+      "vman_main_len",
+      "vman_main_ent",
+      "vman_license_len",
+      "vman_license_ent",
+      "vman_scripts_dict_size",
+      "vman__id_len",
+      "vman__id_ent",
+      "vman_dist_dict_size",
+      "vman_directories_dict_size",
+      "vman_maintainers_list_size",
+      "pit_ver_len",
+      "pit_ver_n_components",
+      "pit_ver_has_prerelease",
+      "pit_ver_is_zero_major",
+      "pit_ver_is_initial",
+      "pit_ver_max_component",
+      "pit_ver_entropy",
+      "pit_n_prior_releases",
+      "pit_days_since_first",
+      "pit_days_since_prev",
+      "pit_releases_30d",
+      "pit_releases_365d",
+      "pit_median_gap_days",
+      "pit_std_gap_days",
+      "pit_name_len",
+      "pit_name_entropy",
+      "pit_name_has_scope",
+      "pit_name_n_hyphens",
+      "pit_name_n_digits",
+      "pit_name_n_dots",
+      "pit_n_dependencies",
+      "pit_n_dev_dependencies",
+      "pit_n_peer_dependencies",
+      "pit_n_scripts",
+      "pit_has_install_hook",
+      "pit_scripts_total_len",
+      "pit_scripts_max_len",
+      "pit_description_len",
+      "pit_description_entropy",
+      "pit_n_keywords",
+      "pit_has_license",
+      "pit_license_len",
+      "pit_has_repository",
+      "pit_has_homepage",
+      "pit_has_bugs_url",
+      "pit_n_maintainers",
+      "pit_author_email_domain_score",
+      "pit_has_engines",
+      "vman_author_dict_size",
+      "vman_devDependencies_dict_size",
+      "vman_bin_dict_size",
+      "vman_dependencies_dict_size",
+      "vman_peerDependencies_dict_size",
+      "vman_gitHead_len",
+      "vman_gitHead_ent",
+      "vman_keywords_list_size",
+      "vman_homepage_len",
+      "vman_homepage_ent",
+      "vman_bugs_dict_size",
+      "vman_tsup_dict_size",
+      "vman_tsup_nested",
+      "vman_types_len",
+      "vman_types_ent",
+      "vman_engines_dict_size",
+      "vman_repository_dict_size",
+      "vman_exports_dict_size",
+      "vman_exports_nested",
+      "vman_type_len",
+      "vman_type_ent",
+      "vman_publishConfig_dict_size",
+      "vman_c8_dict_size",
+      "vman_c8_nested",
+      "vman_module_len",
+      "vman_module_ent",
+      "vman_peerDependenciesMeta_dict_size",
+      "vman_peerDependenciesMeta_nested",
+      "vman_author_len",
+      "vman_author_ent",
+      "vman_packageManager_len",
+      "vman_packageManager_ent",
+      "vman_exports_len",
+      "vman_exports_ent",
+      "vman_openclaw_dict_size",
+      "vman_openclaw_nested",
+      "vman__schema_len",
+      "vman__schema_ent",
+      "vman_contributors_list_size",
+      "vman_funding_len",
+      "vman_funding_ent",
+      "vman_sideEffects_bool",
+      "vman_os_list_size",
+      "vman_cpu_list_size",
+      "vman_sideEffects_list_size",
+      "vman_jest_dict_size",
+      "vman_jest_nested",
+      "vman__from_len",
+      "vman__from_ent",
+      "vman_husky_dict_size",
+      "vman_husky_nested",
+      "vman__resolved_len",
+      "vman__resolved_ent",
+      "vman__integrity_len",
+      "vman__integrity_ent",
+      "vman_commitlint_dict_size",
+      "vman_commitlint_nested",
+      "vman_optionalDependencies_dict_size",
+      "vman_style_len",
+      "vman_style_ent",
+      "vman_browser_len",
+      "vman_browser_ent",
+      "vman_funding_dict_size",
+      "vman_preferGlobal_bool",
+      "vman_security_dict_size",
+      "vman_unpkg_len",
+      "vman_unpkg_ent",
+      "vman_browser_dict_size",
+      "vman_typings_len",
+      "vman_typings_ent",
+      "vman_jsdelivr_len",
+      "vman_jsdelivr_ent",
+      "vman_lint_staged_dict_size",
+      "vman_lint_staged_nested",
+      "vman_typesVersions_dict_size",
+      "vman_typesVersions_nested",
+      "vman____len",
+      "vman____ent",
+      "vman_overrides_dict_size",
+      "vman_prettier_dict_size",
+      "vman_magda_dict_size",
+      "vman_magda_nested",
+      "vman_readmeFilename_len",
+      "vman_readmeFilename_ent",
+      "vman_source_len",
+      "vman_source_ent",
+      "vman_eslintConfig_dict_size",
+      "vman_eslintIgnore_list_size",
+      "vman_react_native_len",
+      "vman_react_native_ent",
+      "vman_imports_dict_size",
+      "vman_imports_nested",
+      "vman_shasum_len",
+      "vman_shasum_ent",
+      "vman_n8n_dict_size",
+      "vman_n8n_nested",
+      "vman_tsd_dict_size",
+      "vman_tsd_nested",
+      "vman_config_dict_size",
+      "vman_config_nested",
+      "vman_gypfile_bool",
+      "vman_pnpm_dict_size",
+      "vman_pnpm_nested",
+      "vman_typescript_dict_size",
+      "vman_limit_size_list_size",
+      "vman_verb_dict_size",
+      "vman_verb_nested",
+      "vman_preferUnplugged_bool",
+      "vman_authors_list_size",
+      "vman_funding_list_size",
+      "vman_release_dict_size",
+      "vman_libc_list_size",
+      "vman_simple_git_hooks_dict_size",
+      "vman_licenses_list_size",
+      "vman_bugs_len",
+      "vman_bugs_ent",
+      "vman_repository_len",
+      "vman_repository_ent",
+      "vman_registry_bool",
+      "vman_prettier_len",
+      "vman_prettier_ent",
+      "vman_gitCommitId_len",
+      "vman_gitCommitId_ent",
+      "vman_resolutions_dict_size",
+      "vman_xo_dict_size",
+      "vman_xo_nested",
+      "vman_standard_dict_size",
+      "vman_standard_nested",
+      "vman_mocha_dict_size",
+      "vman_mocha_nested",
+      "vman_nyc_dict_size",
+      "vman_nyc_nested",
+      "vman_man_list_size",
+      "vman_nano_staged_dict_size",
+      "vman_nano_staged_nested",
+      "vman_claudeall_dict_size",
+      "vman_claudeall_nested",
+      "vman_amdName_len",
+      "vman_amdName_ent",
+      "vman_netlifySiteId_len",
+      "vman_netlifySiteId_ent",
+      "vman_browserslist_list_size",
+      "vman_calypso_src_len",
+      "vman_calypso_src_ent",
+      "vman_versionist_dict_size",
+      "vman_ava_dict_size",
+      "vman_ava_nested",
+      "vman_nx_dict_size",
+      "vman_nx_nested",
+      "vman_umd_main_len",
+      "vman_umd_main_ent",
+      "vman_jsnext_main_len",
+      "vman_jsnext_main_ent",
+      "vman_test_main_len",
+      "vman_test_main_ent",
+      "vman_madge_dict_size",
+      "vman_preconstruct_dict_size",
+      "vman_preconstruct_nested",
+      "vman_link_len",
+      "vman_link_ent",
+      "vman_libraryTemplate_dict_size",
+      "vman_pre_commit_list_size",
+      "vman_typeValidation_dict_size",
+      "vman_typeValidation_nested",
+      "vman_tshy_dict_size",
+      "vman_tshy_nested",
+      "vman_node_len",
+      "vman_node_ent",
+      "vman_clean_package_len",
+      "vman_clean_package_ent",
+      "vman_devEngines_dict_size",
+      "vman_buildOptions_dict_size",
+      "vman_buildOptions_nested",
+      "vman_automator_dict_size",
+      "vman_lavamoat_dict_size",
+      "vman_lavamoat_nested",
+      "vman_rollup_dict_size",
+      "vman_rollup_nested",
+      "vman__progress_dict_size",
+      "vman__progress_nested",
+      "vman_schematics_len",
+      "vman_schematics_ent",
+      "vman_scope_len",
+      "vman_scope_ent",
+      "vman_source_bool",
+      "vman_url_len",
+      "vman_url_ent",
+      "vman_main_h5_len",
+      "vman_main_h5_ent",
+      "vman_npmPublishAccess_len",
+      "vman_npmPublishAccess_ent",
+      "vman_typeScriptVersion_len",
+      "vman_typeScriptVersion_ent",
+      "vman_typesPublisherContentHash_len",
+      "vman_typesPublisherContentHash_ent",
+      "vman_wix_dict_size",
+      "vman_wix_nested",
+      "vman_falconPackageHash_len",
+      "vman_falconPackageHash_ent",
+      "vman_wallaby_dict_size",
+      "vman_corifeus_dict_size",
+      "vman_depcheck_dict_size",
+      "vman_depcheck_nested",
+      "vman_template_dict_size",
+      "vman_template_nested",
+      "vman_importSort_dict_size",
+      "vman_importSort_nested"
+    ],
+    "metadata": {
+      "model_name": "RandomForest",
+      "features": [
+        "vman_name_len",
+        "vman_name_ent",
+        "vman_version_len",
+        "vman_version_ent",
+        "vman_description_len",
+        "vman_description_ent",
+        "vman_main_len",
+        "vman_main_ent",
+        "vman_license_len",
+        "vman_license_ent",
+        "vman_scripts_dict_size",
+        "vman__id_len",
+        "vman__id_ent",
+        "vman_dist_dict_size",
+        "vman_directories_dict_size",
+        "vman_maintainers_list_size",
+        "pit_ver_len",
+        "pit_ver_n_components",
+        "pit_ver_has_prerelease",
+        "pit_ver_is_zero_major",
+        "pit_ver_is_initial",
+        "pit_ver_max_component",
+        "pit_ver_entropy",
+        "pit_n_prior_releases",
+        "pit_days_since_first",
+        "pit_days_since_prev",
+        "pit_releases_30d",
+        "pit_releases_365d",
+        "pit_median_gap_days",
+        "pit_std_gap_days",
+        "pit_name_len",
+        "pit_name_entropy",
+        "pit_name_has_scope",
+        "pit_name_n_hyphens",
+        "pit_name_n_digits",
+        "pit_name_n_dots",
+        "pit_n_dependencies",
+        "pit_n_dev_dependencies",
+        "pit_n_peer_dependencies",
+        "pit_n_scripts",
+        "pit_has_install_hook",
+        "pit_scripts_total_len",
+        "pit_scripts_max_len",
+        "pit_description_len",
+        "pit_description_entropy",
+        "pit_n_keywords",
+        "pit_has_license",
+        "pit_license_len",
+        "pit_has_repository",
+        "pit_has_homepage",
+        "pit_has_bugs_url",
+        "pit_n_maintainers",
+        "pit_author_email_domain_score",
+        "pit_has_engines",
+        "vman_author_dict_size",
+        "vman_devDependencies_dict_size",
+        "vman_bin_dict_size",
+        "vman_dependencies_dict_size",
+        "vman_peerDependencies_dict_size",
+        "vman_gitHead_len",
+        "vman_gitHead_ent",
+        "vman_keywords_list_size",
+        "vman_homepage_len",
+        "vman_homepage_ent",
+        "vman_bugs_dict_size",
+        "vman_tsup_dict_size",
+        "vman_tsup_nested",
+        "vman_types_len",
+        "vman_types_ent",
+        "vman_engines_dict_size",
+        "vman_repository_dict_size",
+        "vman_exports_dict_size",
+        "vman_exports_nested",
+        "vman_type_len",
+        "vman_type_ent",
+        "vman_publishConfig_dict_size",
+        "vman_c8_dict_size",
+        "vman_c8_nested",
+        "vman_module_len",
+        "vman_module_ent",
+        "vman_peerDependenciesMeta_dict_size",
+        "vman_peerDependenciesMeta_nested",
+        "vman_author_len",
+        "vman_author_ent",
+        "vman_packageManager_len",
+        "vman_packageManager_ent",
+        "vman_exports_len",
+        "vman_exports_ent",
+        "vman_openclaw_dict_size",
+        "vman_openclaw_nested",
+        "vman__schema_len",
+        "vman__schema_ent",
+        "vman_contributors_list_size",
+        "vman_funding_len",
+        "vman_funding_ent",
+        "vman_sideEffects_bool",
+        "vman_os_list_size",
+        "vman_cpu_list_size",
+        "vman_sideEffects_list_size",
+        "vman_jest_dict_size",
+        "vman_jest_nested",
+        "vman__from_len",
+        "vman__from_ent",
+        "vman_husky_dict_size",
+        "vman_husky_nested",
+        "vman__resolved_len",
+        "vman__resolved_ent",
+        "vman__integrity_len",
+        "vman__integrity_ent",
+        "vman_commitlint_dict_size",
+        "vman_commitlint_nested",
+        "vman_optionalDependencies_dict_size",
+        "vman_style_len",
+        "vman_style_ent",
+        "vman_browser_len",
+        "vman_browser_ent",
+        "vman_funding_dict_size",
+        "vman_preferGlobal_bool",
+        "vman_security_dict_size",
+        "vman_unpkg_len",
+        "vman_unpkg_ent",
+        "vman_browser_dict_size",
+        "vman_typings_len",
+        "vman_typings_ent",
+        "vman_jsdelivr_len",
+        "vman_jsdelivr_ent",
+        "vman_lint_staged_dict_size",
+        "vman_lint_staged_nested",
+        "vman_typesVersions_dict_size",
+        "vman_typesVersions_nested",
+        "vman____len",
+        "vman____ent",
+        "vman_overrides_dict_size",
+        "vman_prettier_dict_size",
+        "vman_magda_dict_size",
+        "vman_magda_nested",
+        "vman_readmeFilename_len",
+        "vman_readmeFilename_ent",
+        "vman_source_len",
+        "vman_source_ent",
+        "vman_eslintConfig_dict_size",
+        "vman_eslintIgnore_list_size",
+        "vman_react_native_len",
+        "vman_react_native_ent",
+        "vman_imports_dict_size",
+        "vman_imports_nested",
+        "vman_shasum_len",
+        "vman_shasum_ent",
+        "vman_n8n_dict_size",
+        "vman_n8n_nested",
+        "vman_tsd_dict_size",
+        "vman_tsd_nested",
+        "vman_config_dict_size",
+        "vman_config_nested",
+        "vman_gypfile_bool",
+        "vman_pnpm_dict_size",
+        "vman_pnpm_nested",
+        "vman_typescript_dict_size",
+        "vman_limit_size_list_size",
+        "vman_verb_dict_size",
+        "vman_verb_nested",
+        "vman_preferUnplugged_bool",
+        "vman_authors_list_size",
+        "vman_funding_list_size",
+        "vman_release_dict_size",
+        "vman_libc_list_size",
+        "vman_simple_git_hooks_dict_size",
+        "vman_licenses_list_size",
+        "vman_bugs_len",
+        "vman_bugs_ent",
+        "vman_repository_len",
+        "vman_repository_ent",
+        "vman_registry_bool",
+        "vman_prettier_len",
+        "vman_prettier_ent",
+        "vman_gitCommitId_len",
+        "vman_gitCommitId_ent",
+        "vman_resolutions_dict_size",
+        "vman_xo_dict_size",
+        "vman_xo_nested",
+        "vman_standard_dict_size",
+        "vman_standard_nested",
+        "vman_mocha_dict_size",
+        "vman_mocha_nested",
+        "vman_nyc_dict_size",
+        "vman_nyc_nested",
+        "vman_man_list_size",
+        "vman_nano_staged_dict_size",
+        "vman_nano_staged_nested",
+        "vman_claudeall_dict_size",
+        "vman_claudeall_nested",
+        "vman_amdName_len",
+        "vman_amdName_ent",
+        "vman_netlifySiteId_len",
+        "vman_netlifySiteId_ent",
+        "vman_browserslist_list_size",
+        "vman_calypso_src_len",
+        "vman_calypso_src_ent",
+        "vman_versionist_dict_size",
+        "vman_ava_dict_size",
+        "vman_ava_nested",
+        "vman_nx_dict_size",
+        "vman_nx_nested",
+        "vman_umd_main_len",
+        "vman_umd_main_ent",
+        "vman_jsnext_main_len",
+        "vman_jsnext_main_ent",
+        "vman_test_main_len",
+        "vman_test_main_ent",
+        "vman_madge_dict_size",
+        "vman_preconstruct_dict_size",
+        "vman_preconstruct_nested",
+        "vman_link_len",
+        "vman_link_ent",
+        "vman_libraryTemplate_dict_size",
+        "vman_pre_commit_list_size",
+        "vman_typeValidation_dict_size",
+        "vman_typeValidation_nested",
+        "vman_tshy_dict_size",
+        "vman_tshy_nested",
+        "vman_node_len",
+        "vman_node_ent",
+        "vman_clean_package_len",
+        "vman_clean_package_ent",
+        "vman_devEngines_dict_size",
+        "vman_buildOptions_dict_size",
+        "vman_buildOptions_nested",
+        "vman_automator_dict_size",
+        "vman_lavamoat_dict_size",
+        "vman_lavamoat_nested",
+        "vman_rollup_dict_size",
+        "vman_rollup_nested",
+        "vman__progress_dict_size",
+        "vman__progress_nested",
+        "vman_schematics_len",
+        "vman_schematics_ent",
+        "vman_scope_len",
+        "vman_scope_ent",
+        "vman_source_bool",
+        "vman_url_len",
+        "vman_url_ent",
+        "vman_main_h5_len",
+        "vman_main_h5_ent",
+        "vman_npmPublishAccess_len",
+        "vman_npmPublishAccess_ent",
+        "vman_typeScriptVersion_len",
+        "vman_typeScriptVersion_ent",
+        "vman_typesPublisherContentHash_len",
+        "vman_typesPublisherContentHash_ent",
+        "vman_wix_dict_size",
+        "vman_wix_nested",
+        "vman_falconPackageHash_len",
+        "vman_falconPackageHash_ent",
+        "vman_wallaby_dict_size",
+        "vman_corifeus_dict_size",
+        "vman_depcheck_dict_size",
+        "vman_depcheck_nested",
+        "vman_template_dict_size",
+        "vman_template_nested",
+        "vman_importSort_dict_size",
+        "vman_importSort_nested"
+      ],
+      "feature_count": 261,
+      "positive_class": 1,
+      "negative_class": 0,
+      "random_state": 42,
+      "training_rows": 1742,
+      "test_rows": 763,
+      "dataset_file": "data/processed/npm_modeling_dataset.csv"
+    }
+  },
+  "dataset": {
+    "name": "NPM package metadata",
+    "rows": 2505,
+    "ecosystem": "npm",
+    "feature_count": 261,
+    "label_meaning": {
+      "0": "Presumed Benign",
+      "1": "Malicious"
+    },
+    "label_counts": {
+      "0": 413,
+      "1": 2092
+    },
+    "split_counts": {
+      "train": 1223,
+      "test": 763,
+      "val": 519
+    },
+    "warning": "Presumed Benign does not mean guaranteed safe."
+  },
+  "evaluation": {
+    "project": "SupplyChain Sentinel",
+    "dataset": "NPM package metadata",
+    "rows": 2505,
+    "feature_count": 261,
+    "split_counts": {
+      "train": 1223,
+      "validation": 519,
+      "test": 763
+    },
+    "selected_model": "RandomForest",
+    "selection_rule": "Validation PR-AUC, tie-broken by validation macro-F1",
+    "hyperparameters": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 1
+    },
+    "grouped_cv_train_macro_f1": 0.8779507080136825,
+    "validation_metrics_all_models": {
+      "DummyBaseline": {
+        "accuracy": 0.884393063583815,
+        "precision_malicious": 0.884393063583815,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.9386503067484663,
+        "f1_macro": 0.46932515337423314,
+        "f1_weighted": 0.8301358204191638,
+        "roc_auc": 0.5,
+        "pr_auc_average_precision": 0.884393063583815,
+        "confusion_matrix": [
+          [
+            0,
+            60
+          ],
+          [
+            0,
+            459
+          ]
+        ],
+        "classification_report": {
+          "presumed_benign": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 60.0
+          },
+          "malicious": {
+            "precision": 0.884393063583815,
+            "recall": 1.0,
+            "f1-score": 0.9386503067484663,
+            "support": 459.0
+          },
+          "accuracy": 0.884393063583815,
+          "macro avg": {
+            "precision": 0.4421965317919075,
+            "recall": 0.5,
+            "f1-score": 0.46932515337423314,
+            "support": 519.0
+          },
+          "weighted avg": {
+            "precision": 0.7821510909151658,
+            "recall": 0.884393063583815,
+            "f1-score": 0.8301358204191638,
+            "support": 519.0
+          }
+        },
+        "positive_class": 1,
+        "positive_class_meaning": "Malicious"
+      },
+      "LogisticRegression": {
+        "accuracy": 0.9556840077071291,
+        "precision_malicious": 0.9932126696832579,
+        "recall_malicious": 0.9564270152505446,
+        "f1_malicious": 0.974472807991121,
+        "f1_macro": 0.9032947981561444,
+        "f1_weighted": 0.9580154646766756,
+        "roc_auc": 0.9895787944807554,
+        "pr_auc_average_precision": 0.9986844983674796,
+        "confusion_matrix": [
+          [
+            57,
+            3
+          ],
+          [
+            20,
+            439
+          ]
+        ],
+        "classification_report": {
+          "presumed_benign": {
+            "precision": 0.7402597402597403,
+            "recall": 0.95,
+            "f1-score": 0.8321167883211679,
+            "support": 60.0
+          },
+          "malicious": {
+            "precision": 0.9932126696832579,
+            "recall": 0.9564270152505446,
+            "f1-score": 0.974472807991121,
+            "support": 459.0
+          },
+          "accuracy": 0.9556840077071291,
+          "macro avg": {
+            "precision": 0.8667362049714991,
+            "recall": 0.9532135076252723,
+            "f1-score": 0.9032947981561444,
+            "support": 519.0
+          },
+          "weighted avg": {
+            "precision": 0.9639695564551056,
+            "recall": 0.9556840077071291,
+            "f1-score": 0.9580154646766756,
+            "support": 519.0
+          }
+        },
+        "positive_class": 1,
+        "positive_class_meaning": "Malicious",
+        "best_cv_f1_macro": 0.8870328147411426,
+        "best_parameters": {
+          "model__C": 0.1
+        }
+      },
+      "DecisionTree": {
+        "accuracy": 0.859344894026975,
+        "precision_malicious": 0.9923469387755102,
+        "recall_malicious": 0.8474945533769063,
+        "f1_malicious": 0.9142185663924794,
+        "f1_macro": 0.7619221174208386,
+        "f1_weighted": 0.879005514607129,
+        "roc_auc": 0.9358932461873639,
+        "pr_auc_average_precision": 0.9855292151154297,
+        "confusion_matrix": [
+          [
+            57,
+            3
+          ],
+          [
+            70,
+            389
+          ]
+        ],
+        "classification_report": {
+          "presumed_benign": {
+            "precision": 0.44881889763779526,
+            "recall": 0.95,
+            "f1-score": 0.6096256684491979,
+            "support": 60.0
+          },
+          "malicious": {
+            "precision": 0.9923469387755102,
+            "recall": 0.8474945533769063,
+            "f1-score": 0.9142185663924794,
+            "support": 459.0
+          },
+          "accuracy": 0.859344894026975,
+          "macro avg": {
+            "precision": 0.7205829182066528,
+            "recall": 0.8987472766884531,
+            "f1-score": 0.7619221174208386,
+            "support": 519.0
+          },
+          "weighted avg": {
+            "precision": 0.9295113270832888,
+            "recall": 0.859344894026975,
+            "f1-score": 0.879005514607129,
+            "support": 519.0
+          }
+        },
+        "positive_class": 1,
+        "positive_class_meaning": "Malicious",
+        "best_cv_f1_macro": 0.8144882236884401,
+        "best_parameters": {
+          "model__max_depth": null,
+          "model__min_samples_leaf": 3
+        }
+      },
+      "RandomForest": {
+        "accuracy": 0.9633911368015414,
+        "precision_malicious": 0.9932735426008968,
+        "recall_malicious": 0.9651416122004357,
+        "f1_malicious": 0.9790055248618784,
+        "f1_macro": 0.9180741910023678,
+        "f1_weighted": 0.9649173551833788,
+        "roc_auc": 0.9952977487291212,
+        "pr_auc_average_precision": 0.9993045310000284,
+        "confusion_matrix": [
+          [
+            57,
+            3
+          ],
+          [
+            16,
+            443
+          ]
+        ],
+        "classification_report": {
+          "presumed_benign": {
+            "precision": 0.7808219178082192,
+            "recall": 0.95,
+            "f1-score": 0.8571428571428571,
+            "support": 60.0
+          },
+          "malicious": {
+            "precision": 0.9932735426008968,
+            "recall": 0.9651416122004357,
+            "f1-score": 0.9790055248618784,
+            "support": 459.0
+          },
+          "accuracy": 0.9633911368015414,
+          "macro avg": {
+            "precision": 0.8870477302045581,
+            "recall": 0.9575708061002178,
+            "f1-score": 0.9180741910023678,
+            "support": 519.0
+          },
+          "weighted avg": {
+            "precision": 0.9687126611219745,
+            "recall": 0.9633911368015414,
+            "f1-score": 0.9649173551833788,
+            "support": 519.0
+          }
+        },
+        "positive_class": 1,
+        "positive_class_meaning": "Malicious",
+        "best_cv_f1_macro": 0.8779507080136825,
+        "best_parameters": {
+          "model__max_depth": null,
+          "model__min_samples_leaf": 1
+        }
+      }
+    },
+    "independent_test_metrics": {
+      "accuracy": 0.8715596330275229,
+      "precision_malicious": 0.9947916666666666,
+      "recall_malicious": 0.8577844311377245,
+      "f1_malicious": 0.9212218649517685,
+      "f1_macro": 0.7868520672276573,
+      "f1_weighted": 0.8877614959247945,
+      "roc_auc": 0.9826741254333439,
+      "pr_auc_average_precision": 0.9973234530763156,
+      "confusion_matrix": [
+        [
+          92,
+          3
+        ],
+        [
+          95,
+          573
+        ]
+      ],
+      "classification_report": {
+        "presumed_benign": {
+          "precision": 0.4919786096256685,
+          "recall": 0.968421052631579,
+          "f1-score": 0.6524822695035462,
+          "support": 95.0
+        },
+        "malicious": {
+          "precision": 0.9947916666666666,
+          "recall": 0.8577844311377245,
+          "f1-score": 0.9212218649517685,
+          "support": 668.0
+        },
+        "accuracy": 0.8715596330275229,
+        "macro avg": {
+          "precision": 0.7433851381461676,
+          "recall": 0.9131027418846518,
+          "f1-score": 0.7868520672276573,
+          "support": 763.0
+        },
+        "weighted avg": {
+          "precision": 0.9321871575986523,
+          "recall": 0.8715596330275229,
+          "f1-score": 0.8877614959247945,
+          "support": 763.0
+        }
+      },
+      "positive_class": 1,
+      "positive_class_meaning": "Malicious"
+    },
+    "test_evaluated_once_after_model_selection": true,
+    "random_state": 42,
+    "positive_class": "1 = Malicious",
+    "warning": "Presumed Benign is not a guarantee of safety. Predictions are model estimates, not proof."
+  },
+  "frontend_integration_rules": [
+    "Use the OpenAPI paths and schemas as the source of truth.",
+    "Do not invent endpoints, response fields, feature names, or metrics.",
+    "Prediction requires all 261 exact feature names and numeric values.",
+    "Batch prediction requires a CSV containing all 261 model features.",
+    "The prediction model estimates metadata-based risk; it does not prove package safety.",
+    "Independent test metrics must be labeled as historical evaluation results.",
+    "Global feature importance is not local per-package explainability.",
+    "ROC and Precision-Recall coordinates are available from /api/v1/metrics/curves.",
+    "Use the actual API response for all live dashboard values.",
+    "Do not use mock data as if it were real backend data.",
+    "Configure the API base URL through frontend environment configuration."
+  ],
+  "known_backend_limitations": [
+    "No package-name-only scanning endpoint.",
+    "No live NPM registry scanning endpoint.",
+    "No local per-prediction explainability endpoint.",
+    "No PDF report generation endpoint.",
+    "No dedicated backend correlation-matrix endpoint; use the existing EDA figure if needed.",
+    "No backend endpoint that guarantees a package is safe."
+  ]
+}

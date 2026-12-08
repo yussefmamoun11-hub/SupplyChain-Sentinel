@@ -1,0 +1,1133 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "SupplyChain Sentinel API",
+                 "description":  "Evidence-aware NPM package metadata risk classification. Presumed Benign is not a safety guarantee.",
+                 "version":  "1.0.0"
+             },
+    "paths":  {
+                  "/api/v1/health":  {
+                                         "get":  {
+                                                     "summary":  "Health",
+                                                     "operationId":  "health_api_v1_health_get",
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "Successful Response",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               }
+                                                                   }
+                                                 }
+                                     },
+                  "/health":  {
+                                  "get":  {
+                                              "summary":  "Health",
+                                              "operationId":  "health_health_get",
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "Successful Response",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        }
+                                                            }
+                                          }
+                              },
+                  "/api/v1/dataset":  {
+                                          "get":  {
+                                                      "summary":  "Dataset Info",
+                                                      "operationId":  "dataset_info_api_v1_dataset_get",
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Successful Response",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/metrics":  {
+                                          "get":  {
+                                                      "summary":  "Model Metrics",
+                                                      "operationId":  "model_metrics_api_v1_metrics_get",
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Successful Response",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/visualizations":  {
+                                                 "get":  {
+                                                             "summary":  "Visualization Data",
+                                                             "operationId":  "visualization_data_api_v1_visualizations_get",
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Successful Response",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                             },
+                  "/api/v1/explain":  {
+                                          "get":  {
+                                                      "summary":  "Explain Model",
+                                                      "operationId":  "explain_model_api_v1_explain_get",
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Successful Response",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/predict":  {
+                                          "post":  {
+                                                       "summary":  "Predict",
+                                                       "operationId":  "predict_api_v1_predict_post",
+                                                       "requestBody":  {
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/PredictionRequest"
+                                                                                                                               }
+                                                                                                                }
+                                                                                       },
+                                                                           "required":  true
+                                                                       },
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "Successful Response",
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 }
+                                                                                 },
+                                                                         "422":  {
+                                                                                     "description":  "Validation Error",
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 }
+                                                                                 }
+                                                                     }
+                                                   }
+                                      },
+                  "/api/v1/predict/batch":  {
+                                                "post":  {
+                                                             "summary":  "Predict Batch",
+                                                             "operationId":  "predict_batch_api_v1_predict_batch_post",
+                                                             "requestBody":  {
+                                                                                 "content":  {
+                                                                                                 "multipart/form-data":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/Body_predict_batch_api_v1_predict_batch_post"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                             },
+                                                                                 "required":  true
+                                                                             },
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Successful Response",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       },
+                                                                               "422":  {
+                                                                                           "description":  "Validation Error",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                            },
+                  "/api/v1/history":  {
+                                          "get":  {
+                                                      "summary":  "Prediction History",
+                                                      "operationId":  "prediction_history_api_v1_history_get",
+                                                      "parameters":  [
+                                                                         {
+                                                                             "name":  "limit",
+                                                                             "in":  "query",
+                                                                             "required":  false,
+                                                                             "schema":  {
+                                                                                            "type":  "integer",
+                                                                                            "default":  100,
+                                                                                            "title":  "Limit"
+                                                                                        }
+                                                                         }
+                                                                     ],
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Successful Response",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                },
+                                                                        "422":  {
+                                                                                    "description":  "Validation Error",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/reports/model.csv":  {
+                                                    "get":  {
+                                                                "summary":  "Download Model Report",
+                                                                "operationId":  "download_model_report_api_v1_reports_model_csv_get",
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "Successful Response",
+                                                                                              "content":  {
+                                                                                                              "application/json":  {
+                                                                                                                                       "schema":  {
+
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                          }
+                                                                                          }
+                                                                              }
+                                                            }
+                                                },
+                  "/api/v1/features":  {
+                                           "get":  {
+                                                       "tags":  [
+                                                                    "Project Data \u0026 Analytics"
+                                                                ],
+                                                       "summary":  "Feature Catalog",
+                                                       "operationId":  "feature_catalog_api_v1_features_get",
+                                                       "parameters":  [
+                                                                          {
+                                                                              "name":  "page",
+                                                                              "in":  "query",
+                                                                              "required":  false,
+                                                                              "schema":  {
+                                                                                             "type":  "integer",
+                                                                                             "minimum":  1,
+                                                                                             "default":  1,
+                                                                                             "title":  "Page"
+                                                                                         }
+                                                                          },
+                                                                          {
+                                                                              "name":  "page_size",
+                                                                              "in":  "query",
+                                                                              "required":  false,
+                                                                              "schema":  {
+                                                                                             "type":  "integer",
+                                                                                             "maximum":  261,
+                                                                                             "minimum":  1,
+                                                                                             "default":  50,
+                                                                                             "title":  "Page Size"
+                                                                                         }
+                                                                          },
+                                                                          {
+                                                                              "name":  "search",
+                                                                              "in":  "query",
+                                                                              "required":  false,
+                                                                              "schema":  {
+                                                                                             "anyOf":  [
+                                                                                                           {
+                                                                                                               "type":  "string"
+                                                                                                           },
+                                                                                                           {
+                                                                                                               "type":  "null"
+                                                                                                           }
+                                                                                                       ],
+                                                                                             "title":  "Search"
+                                                                                         }
+                                                                          }
+                                                                      ],
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "Successful Response",
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 }
+                                                                                 },
+                                                                         "422":  {
+                                                                                     "description":  "Validation Error",
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 }
+                                                                                 }
+                                                                     }
+                                                   }
+                                       },
+                  "/api/v1/dataset/records":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "Project Data \u0026 Analytics"
+                                                                       ],
+                                                              "summary":  "Dataset Records",
+                                                              "operationId":  "dataset_records_api_v1_dataset_records_get",
+                                                              "parameters":  [
+                                                                                 {
+                                                                                     "name":  "page",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "type":  "integer",
+                                                                                                    "minimum":  1,
+                                                                                                    "default":  1,
+                                                                                                    "title":  "Page"
+                                                                                                }
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "page_size",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "type":  "integer",
+                                                                                                    "maximum":  100,
+                                                                                                    "minimum":  1,
+                                                                                                    "default":  25,
+                                                                                                    "title":  "Page Size"
+                                                                                                }
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "search",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "anyOf":  [
+                                                                                                                  {
+                                                                                                                      "type":  "string"
+                                                                                                                  },
+                                                                                                                  {
+                                                                                                                      "type":  "null"
+                                                                                                                  }
+                                                                                                              ],
+                                                                                                    "title":  "Search"
+                                                                                                }
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "split",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "anyOf":  [
+                                                                                                                  {
+                                                                                                                      "type":  "string"
+                                                                                                                  },
+                                                                                                                  {
+                                                                                                                      "type":  "null"
+                                                                                                                  }
+                                                                                                              ],
+                                                                                                    "title":  "Split"
+                                                                                                }
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "label",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "anyOf":  [
+                                                                                                                  {
+                                                                                                                      "type":  "integer",
+                                                                                                                      "maximum":  1,
+                                                                                                                      "minimum":  0
+                                                                                                                  },
+                                                                                                                  {
+                                                                                                                      "type":  "null"
+                                                                                                                  }
+                                                                                                              ],
+                                                                                                    "title":  "Label"
+                                                                                                }
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "include_features",
+                                                                                     "in":  "query",
+                                                                                     "required":  false,
+                                                                                     "schema":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "default":  false,
+                                                                                                    "title":  "Include Features"
+                                                                                                }
+                                                                                 }
+                                                                             ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful Response",
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        }
+                                                                                        },
+                                                                                "422":  {
+                                                                                            "description":  "Validation Error",
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                              },
+                  "/api/v1/dataset/quality":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "Project Data \u0026 Analytics"
+                                                                       ],
+                                                              "summary":  "Dataset Quality",
+                                                              "operationId":  "dataset_quality_api_v1_dataset_quality_get",
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful Response",
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                              },
+                  "/api/v1/eda/summary":  {
+                                              "get":  {
+                                                          "tags":  [
+                                                                       "Project Data \u0026 Analytics"
+                                                                   ],
+                                                          "summary":  "Eda Summary",
+                                                          "operationId":  "eda_summary_api_v1_eda_summary_get",
+                                                          "responses":  {
+                                                                            "200":  {
+                                                                                        "description":  "Successful Response",
+                                                                                        "content":  {
+                                                                                                        "application/json":  {
+                                                                                                                                 "schema":  {
+
+                                                                                                                                            }
+                                                                                                                             }
+                                                                                                    }
+                                                                                    }
+                                                                        }
+                                                      }
+                                          },
+                  "/api/v1/eda/feature-statistics":  {
+                                                         "get":  {
+                                                                     "tags":  [
+                                                                                  "Project Data \u0026 Analytics"
+                                                                              ],
+                                                                     "summary":  "Eda Feature Statistics",
+                                                                     "operationId":  "eda_feature_statistics_api_v1_eda_feature_statistics_get",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "page",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "minimum":  1,
+                                                                                                           "default":  1,
+                                                                                                           "title":  "Page"
+                                                                                                       }
+                                                                                        },
+                                                                                        {
+                                                                                            "name":  "page_size",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "maximum":  261,
+                                                                                                           "minimum":  1,
+                                                                                                           "default":  50,
+                                                                                                           "title":  "Page Size"
+                                                                                                       }
+                                                                                        },
+                                                                                        {
+                                                                                            "name":  "search",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "anyOf":  [
+                                                                                                                         {
+                                                                                                                             "type":  "string"
+                                                                                                                         },
+                                                                                                                         {
+                                                                                                                             "type":  "null"
+                                                                                                                         }
+                                                                                                                     ],
+                                                                                                           "title":  "Search"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "description":  "Successful Response",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               },
+                                                                                       "422":  {
+                                                                                                   "description":  "Validation Error",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+                                                                                                                                                           "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                     },
+                  "/api/v1/eda/feature-comparison":  {
+                                                         "get":  {
+                                                                     "tags":  [
+                                                                                  "Project Data \u0026 Analytics"
+                                                                              ],
+                                                                     "summary":  "Eda Feature Comparison",
+                                                                     "operationId":  "eda_feature_comparison_api_v1_eda_feature_comparison_get",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "page",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "minimum":  1,
+                                                                                                           "default":  1,
+                                                                                                           "title":  "Page"
+                                                                                                       }
+                                                                                        },
+                                                                                        {
+                                                                                            "name":  "page_size",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "maximum":  261,
+                                                                                                           "minimum":  1,
+                                                                                                           "default":  50,
+                                                                                                           "title":  "Page Size"
+                                                                                                       }
+                                                                                        },
+                                                                                        {
+                                                                                            "name":  "search",
+                                                                                            "in":  "query",
+                                                                                            "required":  false,
+                                                                                            "schema":  {
+                                                                                                           "anyOf":  [
+                                                                                                                         {
+                                                                                                                             "type":  "string"
+                                                                                                                         },
+                                                                                                                         {
+                                                                                                                             "type":  "null"
+                                                                                                                         }
+                                                                                                                     ],
+                                                                                                           "title":  "Search"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "description":  "Successful Response",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               },
+                                                                                       "422":  {
+                                                                                                   "description":  "Validation Error",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+                                                                                                                                                           "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                     },
+                  "/api/v1/eda/pca":  {
+                                          "get":  {
+                                                      "tags":  [
+                                                                   "Project Data \u0026 Analytics"
+                                                               ],
+                                                      "summary":  "Eda Pca",
+                                                      "operationId":  "eda_pca_api_v1_eda_pca_get",
+                                                      "parameters":  [
+                                                                         {
+                                                                             "name":  "page",
+                                                                             "in":  "query",
+                                                                             "required":  false,
+                                                                             "schema":  {
+                                                                                            "type":  "integer",
+                                                                                            "minimum":  1,
+                                                                                            "default":  1,
+                                                                                            "title":  "Page"
+                                                                                        }
+                                                                         },
+                                                                         {
+                                                                             "name":  "page_size",
+                                                                             "in":  "query",
+                                                                             "required":  false,
+                                                                             "schema":  {
+                                                                                            "type":  "integer",
+                                                                                            "maximum":  1000,
+                                                                                            "minimum":  1,
+                                                                                            "default":  100,
+                                                                                            "title":  "Page Size"
+                                                                                        }
+                                                                         },
+                                                                         {
+                                                                             "name":  "split",
+                                                                             "in":  "query",
+                                                                             "required":  false,
+                                                                             "schema":  {
+                                                                                            "anyOf":  [
+                                                                                                          {
+                                                                                                              "type":  "string"
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "type":  "null"
+                                                                                                          }
+                                                                                                      ],
+                                                                                            "title":  "Split"
+                                                                                        }
+                                                                         }
+                                                                     ],
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Successful Response",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                },
+                                                                        "422":  {
+                                                                                    "description":  "Validation Error",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/eda/clusters":  {
+                                               "get":  {
+                                                           "tags":  [
+                                                                        "Project Data \u0026 Analytics"
+                                                                    ],
+                                                           "summary":  "Eda Clusters",
+                                                           "operationId":  "eda_clusters_api_v1_eda_clusters_get",
+                                                           "parameters":  [
+                                                                              {
+                                                                                  "name":  "page",
+                                                                                  "in":  "query",
+                                                                                  "required":  false,
+                                                                                  "schema":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "minimum":  1,
+                                                                                                 "default":  1,
+                                                                                                 "title":  "Page"
+                                                                                             }
+                                                                              },
+                                                                              {
+                                                                                  "name":  "page_size",
+                                                                                  "in":  "query",
+                                                                                  "required":  false,
+                                                                                  "schema":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "maximum":  1000,
+                                                                                                 "minimum":  1,
+                                                                                                 "default":  100,
+                                                                                                 "title":  "Page Size"
+                                                                                             }
+                                                                              },
+                                                                              {
+                                                                                  "name":  "split",
+                                                                                  "in":  "query",
+                                                                                  "required":  false,
+                                                                                  "schema":  {
+                                                                                                 "anyOf":  [
+                                                                                                               {
+                                                                                                                   "type":  "string"
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "type":  "null"
+                                                                                                               }
+                                                                                                           ],
+                                                                                                 "title":  "Split"
+                                                                                             }
+                                                                              }
+                                                                          ],
+                                                           "responses":  {
+                                                                             "200":  {
+                                                                                         "description":  "Successful Response",
+                                                                                         "content":  {
+                                                                                                         "application/json":  {
+                                                                                                                                  "schema":  {
+
+                                                                                                                                             }
+                                                                                                                              }
+                                                                                                     }
+                                                                                     },
+                                                                             "422":  {
+                                                                                         "description":  "Validation Error",
+                                                                                         "content":  {
+                                                                                                         "application/json":  {
+                                                                                                                                  "schema":  {
+                                                                                                                                                 "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                             }
+                                                                                                                              }
+                                                                                                     }
+                                                                                     }
+                                                                         }
+                                                       }
+                                           },
+                  "/api/v1/eda/kmeans-model-selection":  {
+                                                             "get":  {
+                                                                         "tags":  [
+                                                                                      "Project Data \u0026 Analytics"
+                                                                                  ],
+                                                                         "summary":  "Kmeans Model Selection",
+                                                                         "operationId":  "kmeans_model_selection_api_v1_eda_kmeans_model_selection_get",
+                                                                         "responses":  {
+                                                                                           "200":  {
+                                                                                                       "description":  "Successful Response",
+                                                                                                       "content":  {
+                                                                                                                       "application/json":  {
+                                                                                                                                                "schema":  {
+
+                                                                                                                                                           }
+                                                                                                                                            }
+                                                                                                                   }
+                                                                                                   }
+                                                                                       }
+                                                                     }
+                                                         },
+                  "/api/v1/eda/figures":  {
+                                              "get":  {
+                                                          "tags":  [
+                                                                       "Project Data \u0026 Analytics"
+                                                                   ],
+                                                          "summary":  "Eda Figures",
+                                                          "operationId":  "eda_figures_api_v1_eda_figures_get",
+                                                          "responses":  {
+                                                                            "200":  {
+                                                                                        "description":  "Successful Response",
+                                                                                        "content":  {
+                                                                                                        "application/json":  {
+                                                                                                                                 "schema":  {
+
+                                                                                                                                            }
+                                                                                                                             }
+                                                                                                    }
+                                                                                    }
+                                                                        }
+                                                      }
+                                          },
+                  "/api/v1/eda/figures/{filename}":  {
+                                                         "get":  {
+                                                                     "tags":  [
+                                                                                  "Project Data \u0026 Analytics"
+                                                                              ],
+                                                                     "summary":  "Eda Figure File",
+                                                                     "operationId":  "eda_figure_file_api_v1_eda_figures__filename__get",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "filename",
+                                                                                            "in":  "path",
+                                                                                            "required":  true,
+                                                                                            "schema":  {
+                                                                                                           "type":  "string",
+                                                                                                           "title":  "Filename"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "description":  "Successful Response",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               },
+                                                                                       "422":  {
+                                                                                                   "description":  "Validation Error",
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+                                                                                                                                                           "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               }
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                     },
+                  "/api/v1/metrics/curves":  {
+                                                 "get":  {
+                                                             "tags":  [
+                                                                          "Project Data \u0026 Analytics"
+                                                                      ],
+                                                             "summary":  "Evaluation Curves",
+                                                             "operationId":  "evaluation_curves_api_v1_metrics_curves_get",
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Successful Response",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                             },
+                  "/api/v1/models/cross-validation":  {
+                                                          "get":  {
+                                                                      "tags":  [
+                                                                                   "Project Data \u0026 Analytics"
+                                                                               ],
+                                                                      "summary":  "Grouped Cross Validation",
+                                                                      "operationId":  "grouped_cross_validation_api_v1_models_cross_validation_get",
+                                                                      "responses":  {
+                                                                                        "200":  {
+                                                                                                    "description":  "Successful Response",
+                                                                                                    "content":  {
+                                                                                                                    "application/json":  {
+                                                                                                                                             "schema":  {
+
+                                                                                                                                                        }
+                                                                                                                                         }
+                                                                                                                }
+                                                                                                }
+                                                                                    }
+                                                                  }
+                                                      },
+                  "/api/v1/history/query":  {
+                                                "get":  {
+                                                            "tags":  [
+                                                                         "Project Data \u0026 Analytics"
+                                                                     ],
+                                                            "summary":  "Query Prediction History",
+                                                            "operationId":  "query_prediction_history_api_v1_history_query_get",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "page",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "minimum":  1,
+                                                                                                  "default":  1,
+                                                                                                  "title":  "Page"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "page_size",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "maximum":  100,
+                                                                                                  "minimum":  1,
+                                                                                                  "default":  25,
+                                                                                                  "title":  "Page Size"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "search",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "anyOf":  [
+                                                                                                                {
+                                                                                                                    "type":  "string"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "type":  "null"
+                                                                                                                }
+                                                                                                            ],
+                                                                                                  "title":  "Search"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "label",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "anyOf":  [
+                                                                                                                {
+                                                                                                                    "type":  "integer",
+                                                                                                                    "maximum":  1,
+                                                                                                                    "minimum":  0
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "type":  "null"
+                                                                                                                }
+                                                                                                            ],
+                                                                                                  "title":  "Label"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "date_from",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "anyOf":  [
+                                                                                                                {
+                                                                                                                    "type":  "string"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "type":  "null"
+                                                                                                                }
+                                                                                                            ],
+                                                                                                  "title":  "Date From"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "date_to",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "anyOf":  [
+                                                                                                                {
+                                                                                                                    "type":  "string"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "type":  "null"
+                                                                                                                }
+                                                                                                            ],
+                                                                                                  "title":  "Date To"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Successful Response",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "422":  {
+                                                                                          "description":  "Validation Error",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        }
+                                            },
+                  "/api/v1/reports/summary":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "Project Data \u0026 Analytics"
+                                                                       ],
+                                                              "summary":  "Report Summary",
+                                                              "operationId":  "report_summary_api_v1_reports_summary_get",
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful Response",
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                              }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Body_predict_batch_api_v1_predict_batch_post":  {
+                                                                                            "properties":  {
+                                                                                                               "file":  {
+                                                                                                                            "type":  "string",
+                                                                                                                            "format":  "binary",
+                                                                                                                            "contentMediaType":  "application/octet-stream",
+                                                                                                                            "title":  "File"
+                                                                                                                        }
+                                                                                                           },
+                                                                                            "type":  "object",
+                                                                                            "required":  [
+                                                                                                             "file"
+                                                                                                         ],
+                                                                                            "title":  "Body_predict_batch_api_v1_predict_batch_post"
+                                                                                        },
+                                       "HTTPValidationError":  {
+                                                                   "properties":  {
+                                                                                      "detail":  {
+                                                                                                     "items":  {
+                                                                                                                   "$ref":  "#/components/schemas/ValidationError"
+                                                                                                               },
+                                                                                                     "type":  "array",
+                                                                                                     "title":  "Detail"
+                                                                                                 }
+                                                                                  },
+                                                                   "type":  "object",
+                                                                   "title":  "HTTPValidationError"
+                                                               },
+                                       "PredictionRequest":  {
+                                                                 "properties":  {
+                                                                                    "package_name":  {
+                                                                                                         "type":  "string",
+                                                                                                         "maxLength":  256,
+                                                                                                         "title":  "Package Name",
+                                                                                                         "default":  "unnamed-package"
+                                                                                                     },
+                                                                                    "features":  {
+                                                                                                     "additionalProperties":  {
+                                                                                                                                  "type":  "number"
+                                                                                                                              },
+                                                                                                     "type":  "object",
+                                                                                                     "title":  "Features"
+                                                                                                 }
+                                                                                },
+                                                                 "type":  "object",
+                                                                 "required":  [
+                                                                                  "features"
+                                                                              ],
+                                                                 "title":  "PredictionRequest"
+                                                             },
+                                       "ValidationError":  {
+                                                               "properties":  {
+                                                                                  "loc":  {
+                                                                                              "items":  {
+                                                                                                            "anyOf":  [
+                                                                                                                          {
+                                                                                                                              "type":  "string"
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "integer"
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                        },
+                                                                                              "type":  "array",
+                                                                                              "title":  "Location"
+                                                                                          },
+                                                                                  "msg":  {
+                                                                                              "type":  "string",
+                                                                                              "title":  "Message"
+                                                                                          },
+                                                                                  "type":  {
+                                                                                               "type":  "string",
+                                                                                               "title":  "Error Type"
+                                                                                           },
+                                                                                  "input":  {
+                                                                                                "title":  "Input"
+                                                                                            },
+                                                                                  "ctx":  {
+                                                                                              "type":  "object",
+                                                                                              "title":  "Context"
+                                                                                          }
+                                                                              },
+                                                               "type":  "object",
+                                                               "required":  [
+                                                                                "loc",
+                                                                                "msg",
+                                                                                "type"
+                                                                            ],
+                                                               "title":  "ValidationError"
+                                                           }
+                                   }
+                   }
+}

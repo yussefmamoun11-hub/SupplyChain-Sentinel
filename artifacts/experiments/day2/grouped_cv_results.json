@@ -1,0 +1,181 @@
+[
+  {
+    "model": "LogisticRegression",
+    "parameters": {
+      "model__C": 0.1
+    },
+    "fold_f1_macro": [
+      0.8828961071976251,
+      0.9183538521773176,
+      0.8598484848484849
+    ],
+    "mean_f1_macro": 0.8870328147411426,
+    "std_f1_macro": 0.024063163598411257
+  },
+  {
+    "model": "LogisticRegression",
+    "parameters": {
+      "model__C": 1.0
+    },
+    "fold_f1_macro": [
+      0.8774038461538461,
+      0.8953873902549003,
+      0.883282726045884
+    ],
+    "mean_f1_macro": 0.8853579874848769,
+    "std_f1_macro": 0.00748696632550052
+  },
+  {
+    "model": "LogisticRegression",
+    "parameters": {
+      "model__C": 10.0
+    },
+    "fold_f1_macro": [
+      0.8774038461538461,
+      0.9058238636363636,
+      0.8723168879202166
+    ],
+    "mean_f1_macro": 0.8851815325701421,
+    "std_f1_macro": 0.014743329789055851
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 1
+    },
+    "fold_f1_macro": [
+      0.7780913268644127,
+      0.8242439906952701,
+      0.7882154882154881
+    ],
+    "mean_f1_macro": 0.7968502685917237,
+    "std_f1_macro": 0.019806340210151544
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 3
+    },
+    "fold_f1_macro": [
+      0.7796910154492276,
+      0.8706814580031697,
+      0.7930921976129233
+    ],
+    "mean_f1_macro": 0.8144882236884401,
+    "std_f1_macro": 0.04010949686303488
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": 8,
+      "model__min_samples_leaf": 1
+    },
+    "fold_f1_macro": [
+      0.7858603266617055,
+      0.8109360518999074,
+      0.7919238781256438
+    ],
+    "mean_f1_macro": 0.7962400855624189,
+    "std_f1_macro": 0.010682391555995416
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": 8,
+      "model__min_samples_leaf": 3
+    },
+    "fold_f1_macro": [
+      0.7723214285714286,
+      0.8706814580031697,
+      0.7930921976129233
+    ],
+    "mean_f1_macro": 0.8120316947291739,
+    "std_f1_macro": 0.04232967643561342
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": 16,
+      "model__min_samples_leaf": 1
+    },
+    "fold_f1_macro": [
+      0.7780913268644127,
+      0.8242439906952701,
+      0.7882154882154881
+    ],
+    "mean_f1_macro": 0.7968502685917237,
+    "std_f1_macro": 0.019806340210151544
+  },
+  {
+    "model": "DecisionTree",
+    "parameters": {
+      "model__max_depth": 16,
+      "model__min_samples_leaf": 3
+    },
+    "fold_f1_macro": [
+      0.7796910154492276,
+      0.8706814580031697,
+      0.7930921976129233
+    ],
+    "mean_f1_macro": 0.8144882236884401,
+    "std_f1_macro": 0.04010949686303488
+  },
+  {
+    "model": "RandomForest",
+    "parameters": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 1
+    },
+    "fold_f1_macro": [
+      0.9070403280929596,
+      0.9126226067588984,
+      0.8141891891891893
+    ],
+    "mean_f1_macro": 0.8779507080136825,
+    "std_f1_macro": 0.045143762366324
+  },
+  {
+    "model": "RandomForest",
+    "parameters": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 3
+    },
+    "fold_f1_macro": [
+      0.9070403280929596,
+      0.9046474358974359,
+      0.7914726782651311
+    ],
+    "mean_f1_macro": 0.8677201474185088,
+    "std_f1_macro": 0.053923951990967924
+  },
+  {
+    "model": "RandomForest",
+    "parameters": {
+      "model__max_depth": 16,
+      "model__min_samples_leaf": 1
+    },
+    "fold_f1_macro": [
+      0.9070403280929596,
+      0.9126226067588984,
+      0.8141891891891893
+    ],
+    "mean_f1_macro": 0.8779507080136825,
+    "std_f1_macro": 0.045143762366324
+  },
+  {
+    "model": "RandomForest",
+    "parameters": {
+      "model__max_depth": 16,
+      "model__min_samples_leaf": 3
+    },
+    "fold_f1_macro": [
+      0.9070403280929596,
+      0.9046474358974359,
+      0.7914726782651311
+    ],
+    "mean_f1_macro": 0.8677201474185088,
+    "std_f1_macro": 0.053923951990967924
+  }
+]
