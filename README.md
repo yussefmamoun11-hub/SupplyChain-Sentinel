@@ -201,4 +201,4 @@ SupplyChain/
 
 ## Current status
 
-Dataset acquisition, data mining, feature preparation, leakage-aware model evaluation, and backend API implementation are complete. Frontend integration and final end-to-end validation remain separate project milestones.
+Dataset acquisition, data mining, feature preparation, leakage-aware model evaluation, backend API implementation, and frontend API integration are included. Automated backend tests and health checks pass. A final browser-based end-to-end smoke test should be performed locally before treating the release as fully validated.
