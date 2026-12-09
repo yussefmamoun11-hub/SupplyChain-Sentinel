@@ -169,6 +169,14 @@ def dataset_info():
         "caution": "Presumed Benign does not mean guaranteed safe."
     }
 
+@app.get("/api/v1/model/metadata")
+def model_metadata():
+    return {
+        "model_name": MODEL_NAME,
+        "feature_count": len(FEATURES),
+        "features": FEATURES
+    }
+
 @app.get("/api/v1/metrics")
 def model_metrics():
     return metrics

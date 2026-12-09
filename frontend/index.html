@@ -257,7 +257,7 @@ class ApiError extends Error {
   constructor(kind, message, endpoint, status) { super(message); this.kind = kind; this.endpoint = endpoint; this.status = status; }
 }
 const PATHS = {
-  liveness: "/health", health: "/api/v1/health", dataset: "/api/v1/dataset", metrics: "/api/v1/metrics",
+  liveness: "/health", health: "/api/v1/health", metadata: "/api/v1/model/metadata", dataset: "/api/v1/dataset", metrics: "/api/v1/metrics",
   visualizations: "/api/v1/visualizations", explain: "/api/v1/explain", predict: "/api/v1/predict",
   batch: "/api/v1/predict/batch", history: "/api/v1/history", report: "/api/v1/reports/model.csv"
 };
@@ -385,6 +385,11 @@ const need = (cond, msg, ep) => { if (!cond) throw new ApiError("invalid_respons
 const validators = {
   liveness: (d, ep) => need(isObj(d), "expected an object", ep),
   health: (d, ep) => need(isObj(d), "expected an object", ep),
+  metadata: (d, ep) => {
+    need(isObj(d) && Array.isArray(d.features), "expected feature metadata", ep);
+    need(d.features.length === EXPECTED, "expected exactly 261 features", ep);
+    need(d.features.every(x => typeof x === "string"), "feature names must be strings", ep);
+  },
   dataset: (d, ep) => need(isObj(d), "expected an object", ep),
   metrics: (d, ep) => need(isObj(d), "expected an object", ep),
   visualizations: (d, ep) => need(isObj(d), "expected an object", ep),
@@ -602,7 +607,7 @@ pages.overview = () => {
   }));
 
   const fiPanel = panel("Global feature importance (top 10)", "hist", stateView("explain", x => {
-    const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances", "global_feature_importance"]));
+    const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances", "global_feature_importance", "features"]));
     if (!fi) return na("No feature importance list in the explain response.");
     return rankBars(fi.slice(0, 10).map(([l, v]) => ({ l, v }))) + '<p class="sm mu">Global, model-level importance only. Not a local explanation, SHAP, LIME or causal evidence.</p>';
   }));
@@ -1146,7 +1151,7 @@ pages.performance = () => {
 
 /* ================= PAGE: Explainability ================= */
 pages.explain = () => panel("Global feature importance", "hist", stateView("explain", x => {
-  const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances"])); if (!fi) return na("No feature importance list in the explain response.");
+  const fi = featImp(deepFind(x, ["feature_importance", "feature_importances", "importances", "global_feature_importance", "features"])); if (!fi) return na("No feature importance list in the explain response.");
   const n = +gs("fn", 10), tot = fi.reduce((a, b) => a + b[1], 0) || 1; let c = 0; const rows = fi.map(([f, v], i) => ({ rank: i + 1, feature: f, group: groupOf(f), importance: v, cumulative: (c += v) / tot }));
   return `<div class="pill ${x.is_local_explanation === false ? "ok" : "wn"}">${x.is_local_explanation === false ? "Global, model-level explanation (is_local_explanation = false)" : "Check: backend did not state the explanation scope"}</div>
   <div class="grid g12">${ph("c7", panel("Top features", null, chips("fn", [["10", "Top 10"], ["20", "Top 20"], ["50", "Top 50"]], String(n)) + rankBars(fi.slice(0, n).map(([l, v]) => ({ l, v })))))}
@@ -1375,7 +1380,16 @@ let timers = [];
 function ensureRouteData() { (pageNeeds[route()[0]] ?? []).forEach(k => { if (entry(k).status === "idle") fetchKey(k); }); }
 function startData() {
   timers.forEach(clearInterval); timers = [];
-  fetchKey("liveness"); fetchKey("health"); ensureRouteData();
+  fetchKey("liveness"); fetchKey("health");
+  fetchKey("metadata").then(() => {
+    const data = entry("metadata").data;
+    if (data) {
+      const result = setSchema(data);
+      if (!result.ok) toast("Feature schema rejected", result.problems.join(" "), "error");
+      else { lastSig = ""; paint(); }
+    }
+  });
+  ensureRouteData();
   timers.push(setInterval(() => { if ($("auto").checked && !document.hidden) { fetchKey("liveness"); fetchKey("health"); } }, cfg.healthMs));
   timers.push(setInterval(() => { if ($("auto").checked && !document.hidden && cache.history) fetchKey("history", { params: { limit: 100 } }); }, cfg.historyMs));
 }
